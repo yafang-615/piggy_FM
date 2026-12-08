@@ -85,6 +85,60 @@
     flex-wrap: wrap;
   }
 
+  .cloud-sync-card {
+    display: grid;
+    gap: 12px;
+  }
+
+  .cloud-sync-card [hidden] {
+    display: none;
+  }
+
+  .cloud-sync-card p {
+    color: var(--primary-brown);
+    font-size: 0.9rem;
+  }
+
+  .cloud-auth-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    align-items: end;
+  }
+
+  .cloud-auth-form label {
+    display: block;
+    color: var(--primary-brown);
+    font-size: 0.86rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .cloud-auth-form input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cloud-auth-actions,
+  .cloud-account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cloud-sync-status {
+    min-height: 1.5em;
+    font-weight: 700;
+  }
+
+  .cloud-sync-status[data-state="error"] {
+    color: var(--danger-red);
+  }
+
+  .cloud-sync-status[data-state="success"] {
+    color: var(--safe-green);
+  }
+
   button {
     font-family: inherit;
     cursor: pointer;
@@ -668,6 +722,31 @@
     </div>
   </header>
 
+  <section class="card cloud-sync-card" aria-labelledby="cloudSyncTitle">
+    <div class="card-title" id="cloudSyncTitle">雲端資料同步</div>
+    <p>登入後，記帳資料會同步到你的 Supabase 帳號。第一次登入會保留並匯入此瀏覽器裡的既有資料。</p>
+    <form class="cloud-auth-form" id="cloudAuthForm" onsubmit="signInToCloud(event)">
+      <div>
+        <label for="cloudEmail">電子郵件</label>
+        <input id="cloudEmail" type="email" autocomplete="username" required>
+      </div>
+      <div>
+        <label for="cloudPassword">密碼（至少 8 個字元）</label>
+        <input id="cloudPassword" type="password" autocomplete="current-password" minlength="8" required>
+      </div>
+      <div class="cloud-auth-actions" id="cloudAuthActions">
+        <button class="btn-primary" type="submit">登入</button>
+        <button class="btn-outline" type="button" onclick="signUpForCloud()">建立帳號</button>
+      </div>
+    </form>
+    <div class="cloud-account-actions" id="cloudAccountActions" hidden>
+      <span id="cloudAccountEmail"></span>
+      <button class="btn-outline" type="button" onclick="syncCloudNow()">立即同步</button>
+      <button class="btn-outline" type="button" onclick="signOutFromCloud()">登出</button>
+    </div>
+    <p class="cloud-sync-status" id="cloudSyncStatus" role="status" aria-live="polite">正在連線到雲端同步服務…</p>
+  </section>
+
   <!-- Mascot Card -->
   <section class="card mascot-card">
     <div class="pig-avatar" aria-label="穿吊帶褲的皮皮豬">
@@ -873,7 +952,7 @@
         <p class="skill-muted">參考 Zero-Based Budget：將收入分配給不同用途，讓每一筆錢都有安排。</p>
         <div class="skill-field">
           <label for="allocationIncomeInput">本次要分配的收入（元）</label>
-          <input type="number" id="allocationIncomeInput" min="0" step="100" value="30000" oninput="renderAllocation()">
+          <input type="number" id="allocationIncomeInput" min="0" step="100" value="30000" oninput="renderAllocation(); saveState()">
         </div>
         <div class="skill-list" id="allocationFields"></div>
         <div class="skill-result" id="allocationSummary" aria-live="polite"></div>
@@ -973,8 +1052,16 @@
   </section>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   const STORAGE_KEY = 'piggy_weekly_budget_steward_v1';
+  const LOCAL_OWNER_KEY = `${STORAGE_KEY}_cloud_owner`;
+  const CLOUD_TABLE = 'piggy_user_state';
+  const SUPABASE_URL = 'https://tkhcmjkfxccbbxoyyipe.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_r7HU_XipwPW-r99wWbijxA_K4VGDpu-';
+  const cloudClient = window.supabase
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+    : null;
 
   const PIG_TIPS = [
     '每週先設定好預算上限，買東西前看一眼剩餘額度，就不怕月底沒錢花囉！',
@@ -988,17 +1075,27 @@
   let currentType = 'expense';
   let currentFilter = 'all';
 
-  let state = {
-    weeklyLimit: 300,
-    jarGoalName: '繪圖水彩組',
-    jarTarget: 500,
-    jarSaved: 150,
-    transactions: [],
-    monthlyPlanIncome: 30000,
-    allocationIncome: 30000,
-    allocation: { housing: 8000, food: 6000, transport: 2000, wants: 3000, savings: 11000 },
-    goalDeadline: ''
-  };
+  function createDefaultState() {
+    return {
+      weeklyLimit: 300,
+      jarGoalName: '繪圖水彩組',
+      jarTarget: 500,
+      jarSaved: 150,
+      transactions: [],
+      monthlyPlanIncome: 30000,
+      allocationIncome: 30000,
+      allocation: { housing: 8000, food: 6000, transport: 2000, wants: 3000, savings: 11000 },
+      goalDeadline: ''
+    };
+  }
+
+  let state = createDefaultState();
+  let cloudUser = null;
+  let cloudStateReady = false;
+  let cloudSaveTimer = null;
+  let cloudSaveInProgress = false;
+  let cloudSavePending = false;
+  let cloudSessionGeneration = 0;
 
   function getTodayStr() {
     const d = new Date();
@@ -1056,6 +1153,245 @@
 
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    scheduleCloudSave();
+  }
+
+  function setCloudStatus(message, status = 'info') {
+    const statusEl = document.getElementById('cloudSyncStatus');
+    statusEl.textContent = message;
+    statusEl.dataset.state = status;
+  }
+
+  function showCloudAccount(user) {
+    const signedIn = Boolean(user);
+    document.getElementById('cloudAuthForm').hidden = signedIn;
+    document.getElementById('cloudAccountActions').hidden = !signedIn;
+    document.getElementById('cloudAccountEmail').textContent = signedIn
+      ? `已登入：${user.email || 'Supabase 帳號'}`
+      : '';
+  }
+
+  function mergeTransactions(localTransactions, cloudTransactions) {
+    const merged = [...cloudTransactions];
+    const existingIds = new Set(cloudTransactions.map(transaction => String(transaction.id)));
+    localTransactions.forEach(transaction => {
+      const id = String(transaction.id);
+      if (!existingIds.has(id)) {
+        merged.push(transaction);
+        existingIds.add(id);
+      }
+    });
+    return merged.sort((a, b) => String(b.date).localeCompare(String(a.date)) || Number(b.id) - Number(a.id));
+  }
+
+  function scheduleCloudSave() {
+    if (!cloudUser || !cloudStateReady) return;
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(() => {
+      void syncCloudNow();
+    }, 700);
+  }
+
+  async function syncCloudNow() {
+    if (!cloudUser || !cloudStateReady) return;
+    if (cloudSaveInProgress) {
+      cloudSavePending = true;
+      return;
+    }
+
+    cloudSaveInProgress = true;
+    try {
+      do {
+        cloudSavePending = false;
+        const snapshot = JSON.parse(JSON.stringify(state));
+        const { error } = await cloudClient
+          .from(CLOUD_TABLE)
+          .upsert({
+            user_id: cloudUser.id,
+            state: snapshot,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id' });
+        if (error) throw error;
+      } while (cloudSavePending);
+      setCloudStatus('資料已同步到雲端。', 'success');
+    } catch (error) {
+      setCloudStatus(`雲端同步失敗：${error.message}`, 'error');
+    } finally {
+      cloudSaveInProgress = false;
+    }
+  }
+
+  async function loadCloudState(user, generation) {
+    cloudStateReady = false;
+    cloudUser = user;
+    showCloudAccount(user);
+    setCloudStatus('正在讀取雲端資料…');
+
+    const { data, error } = await cloudClient
+      .from(CLOUD_TABLE)
+      .select('state')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (error) throw error;
+    if (generation !== cloudSessionGeneration) return;
+
+    const localOwnerId = localStorage.getItem(LOCAL_OWNER_KEY);
+    let localState = state;
+    if (localOwnerId && localOwnerId !== user.id) {
+      localStorage.setItem(`${STORAGE_KEY}_backup_${localOwnerId}`, JSON.stringify(state));
+      localState = createDefaultState();
+    }
+
+    if (!data) {
+      state = localState;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const { error: saveError } = await cloudClient
+        .from(CLOUD_TABLE)
+        .upsert({
+          user_id: user.id,
+          state,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+      if (saveError) throw saveError;
+      if (generation !== cloudSessionGeneration) return;
+      setCloudStatus('已將此瀏覽器的既有資料首次匯入雲端。', 'success');
+    } else {
+      const cloudState = data.state && typeof data.state === 'object' && !Array.isArray(data.state)
+        ? data.state
+        : {};
+      const cloudTransactions = Array.isArray(cloudState.transactions) ? cloudState.transactions : [];
+      state = {
+        ...localState,
+        ...cloudState,
+        transactions: mergeTransactions(
+          Array.isArray(localState.transactions) ? localState.transactions : [],
+          cloudTransactions
+        ),
+        allocation: cloudState.allocation || localState.allocation || createDefaultState().allocation
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const localTransactionsAdded = state.transactions.length > cloudTransactions.length;
+      if (localTransactionsAdded) {
+        const { error: saveError } = await cloudClient
+          .from(CLOUD_TABLE)
+          .upsert({
+            user_id: user.id,
+            state,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id' });
+        if (saveError) throw saveError;
+      }
+      if (generation !== cloudSessionGeneration) return;
+      setCloudStatus(
+        localTransactionsAdded
+          ? '已合併此瀏覽器的收支紀錄並同步到雲端。'
+          : '已載入雲端資料，之後的修改會自動同步。',
+        'success'
+      );
+    }
+
+    if (generation !== cloudSessionGeneration) return;
+    localStorage.setItem(LOCAL_OWNER_KEY, user.id);
+    cloudStateReady = true;
+    const monthlyInput = document.getElementById('monthlyIncomeInput');
+    const allocationInput = document.getElementById('allocationIncomeInput');
+    if (monthlyInput) monthlyInput.value = state.monthlyPlanIncome ?? 30000;
+    if (allocationInput) allocationInput.value = state.allocationIncome ?? 30000;
+    renderAll();
+  }
+
+  async function handleCloudSession(session) {
+    const generation = ++cloudSessionGeneration;
+    cloudStateReady = false;
+    clearTimeout(cloudSaveTimer);
+    if (!session || !session.user) {
+      cloudUser = null;
+      showCloudAccount(null);
+      setCloudStatus('尚未登入。資料仍會保存在此瀏覽器；登入後即可同步。');
+      return;
+    }
+
+    try {
+      await loadCloudState(session.user, generation);
+    } catch (error) {
+      if (generation === cloudSessionGeneration) {
+        cloudUser = null;
+        cloudStateReady = false;
+        showCloudAccount(null);
+        setCloudStatus(`無法載入雲端資料：${error.message}`, 'error');
+      }
+    }
+  }
+
+  function initializeCloudSync() {
+    if (!cloudClient) {
+      setCloudStatus('雲端同步程式載入失敗；本機記帳仍可使用，請確認網路連線後重新整理。', 'error');
+      return;
+    }
+    cloudClient.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'INITIAL_SESSION') {
+        setTimeout(() => {
+          void handleCloudSession(session);
+        }, 0);
+      }
+    });
+    cloudClient.auth.getSession().then(({ data, error }) => {
+      if (error) throw error;
+      void handleCloudSession(data.session);
+    }).catch(error => {
+      setCloudStatus(`無法連線到雲端服務：${error.message}`, 'error');
+    });
+  }
+
+  async function signInToCloud(event) {
+    event.preventDefault();
+    if (!cloudClient) {
+      setCloudStatus('雲端同步程式尚未載入，請確認網路連線後重新整理。', 'error');
+      return;
+    }
+    const email = document.getElementById('cloudEmail').value.trim();
+    const password = document.getElementById('cloudPassword').value;
+    setCloudStatus('正在登入…');
+    try {
+      const { error } = await cloudClient.auth.signInWithPassword({ email, password });
+      if (error) setCloudStatus(`登入失敗：${error.message}`, 'error');
+    } catch (error) {
+      setCloudStatus(`登入失敗：${error.message}`, 'error');
+    }
+  }
+
+  async function signUpForCloud() {
+    if (!cloudClient) {
+      setCloudStatus('雲端同步程式尚未載入，請確認網路連線後重新整理。', 'error');
+      return;
+    }
+    const email = document.getElementById('cloudEmail').value.trim();
+    const password = document.getElementById('cloudPassword').value;
+    if (!email || password.length < 8) {
+      setCloudStatus('請輸入電子郵件，並設定至少 8 個字元的密碼。', 'error');
+      return;
+    }
+    setCloudStatus('正在建立帳號…');
+    try {
+      const { data, error } = await cloudClient.auth.signUp({ email, password });
+      if (error) {
+        setCloudStatus(`建立帳號失敗：${error.message}`, 'error');
+      } else if (!data.session) {
+        setCloudStatus('帳號已建立。請先到電子郵件收取確認信，再回來登入。', 'success');
+      }
+    } catch (error) {
+      setCloudStatus(`建立帳號失敗：${error.message}`, 'error');
+    }
+  }
+
+  async function signOutFromCloud() {
+    if (!cloudClient) return;
+    try {
+      const { error } = await cloudClient.auth.signOut();
+      if (error) setCloudStatus(`登出失敗：${error.message}`, 'error');
+    } catch (error) {
+      setCloudStatus(`登出失敗：${error.message}`, 'error');
+    }
   }
 
   function setEntryType(type) {
@@ -1568,6 +1904,7 @@
   });
 
   loadState();
+  initializeCloudSync();
 </script>
 </body>
 </html>
