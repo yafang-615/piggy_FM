@@ -1989,13 +1989,17 @@
 
   function spawnRunnerPattern() {
     const sceneWidth = document.getElementById('runnerScene').clientWidth;
-    if (Math.random() < 0.42) {
+    if (Math.random() < 0.34) {
       const obstacles = ['🌵', '🍄', '🪨'];
       const icon = obstacles[Math.floor(Math.random() * obstacles.length)];
       addRunnerObject('obstacle', sceneWidth + 32, RUNNER_GROUND_HEIGHT, icon);
       return;
     }
 
+    spawnRunnerCoinPattern(sceneWidth);
+  }
+
+  function spawnRunnerCoinPattern(sceneWidth = document.getElementById('runnerScene').clientWidth) {
     const coinBottom = RUNNER_GROUND_HEIGHT + 75 + Math.floor(Math.random() * 38);
     for (let index = 0; index < 3; index += 1) {
       addRunnerObject('coin', sceneWidth + 28 + index * 34, coinBottom, '🪙');
@@ -2009,12 +2013,13 @@
     runner.active = true;
     runner.lastTimestamp = 0;
     runner.speed = 260;
-    runner.spawnTimer = 0.65;
+    runner.spawnTimer = 1.35;
     runner.jumpHeight = 0;
     runner.jumpVelocity = 0;
     runner.elapsed = 0;
     runner.runCoins = 0;
     document.getElementById('runnerObjects').replaceChildren();
+    spawnRunnerCoinPattern();
     document.getElementById('runnerOverlay').hidden = true;
     document.getElementById('runnerStatus').textContent = '跑起來！按空白鍵或 ↑ 跳躍，避開障礙並收集金幣。';
     document.getElementById('runnerScene').focus();
