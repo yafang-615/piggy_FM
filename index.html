@@ -2091,6 +2091,24 @@
     runner.frameId = requestAnimationFrame(animateMiniGame);
   }
 
+  function buyGameOutfit(id) {
+    const outfit = GAME_OUTFITS[id];
+    if (!outfit || state.unlockedOutfits.includes(id) || state.gameCoins < outfit.cost) return;
+    state.gameCoins -= outfit.cost;
+    state.unlockedOutfits.push(id);
+    state.equippedOutfit = id;
+    document.getElementById('runnerStatus').textContent = `換上了「${outfit.name}」！`;
+    saveState();
+    renderMiniGame();
+  }
+
+  function equipGameOutfit(id) {
+    if (!state.unlockedOutfits.includes(id) || !GAME_OUTFITS[id]) return;
+    state.equippedOutfit = id;
+    saveState();
+    renderMiniGame();
+  }
+
   document.addEventListener('keydown', event => {
     if (!runner.active) return;
     const target = event.target;
