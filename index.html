@@ -616,6 +616,32 @@
       grid-template-columns: 1fr;
     }
   }
+
+  /* Finance Skills integration */
+  .skill-section { margin-top: 20px; }
+  .skill-intro { color: var(--primary-brown); font-size: .9rem; margin: -6px 0 14px; }
+  .skill-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .skill-panel { background: #FFFAF4; border: 1px solid var(--border-brown); border-radius: 15px; padding: 15px; }
+  .skill-panel h3 { color: var(--primary-brown); font-size: 1rem; margin-bottom: 10px; }
+  .skill-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .skill-field label { color: var(--primary-brown); font-size: .84rem; font-weight: 700; }
+  .skill-result { background: var(--bg-main); border: 1px solid var(--border-brown); padding: 11px; border-radius: 12px; margin-top: 10px; }
+  .skill-result strong { color: var(--primary-brown); }
+  .skill-list { display: flex; flex-direction: column; gap: 9px; }
+  .skill-row { display: grid; grid-template-columns: 1fr 110px; gap: 10px; align-items: center; }
+  .skill-row label { font-size: .88rem; font-weight: 700; color: var(--primary-brown); }
+  .skill-row input { width: 100%; }
+  .skill-muted { font-size: .8rem; color: #96795E; }
+  .skill-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .skill-advice { line-height: 1.7; white-space: pre-line; }
+  .skill-progress { height: 12px; background: var(--light-brown); border-radius: 10px; overflow: hidden; margin: 8px 0; }
+  .skill-progress > div { height: 100%; background: var(--safe-green); transition: width .25s; }
+  .skill-status { font-weight: 700; margin-top: 6px; }
+  @media (max-width: 720px) {
+    .skill-grid { grid-template-columns: 1fr; }
+    .skill-row { grid-template-columns: 1fr 100px; }
+  }
+
 </style>
 </head>
 <body>
@@ -805,6 +831,68 @@
     </section>
   </div>
 
+
+  <!-- GitHub Skills Integration: Budget Planner, Financial Goals, Zero-Based Budget -->
+  <section class="card skill-section">
+    <div class="card-title">
+      <div class="card-title-left">
+        <span>🐷 新手理財規劃中心</span>
+      </div>
+      <span class="weekly-header-meta">參考 GitHub Finance Skills</span>
+    </div>
+    <p class="skill-intro">把記帳資料轉化成預算、儲蓄目標與收入分配練習，幫助你練習安排每一筆錢。</p>
+
+    <div class="skill-grid">
+      <!-- Skill 1: Personal Budget Planner -->
+      <div class="skill-panel">
+        <h3>① 50／30／20 預算規劃</h3>
+        <p class="skill-muted">參考 Personal Budget Planner：依收入試算必要支出、想要支出與儲蓄比例。</p>
+        <div class="skill-field">
+          <label for="monthlyIncomeInput">每月可規劃收入（元）</label>
+          <input type="number" id="monthlyIncomeInput" min="0" step="100" value="30000" oninput="renderFinanceSkills()">
+        </div>
+        <div class="skill-result" id="budgetPlanResult" aria-live="polite"></div>
+        <div class="skill-result skill-advice" id="budgetAdvice" aria-live="polite">輸入收入後，小豬會提供預算分配提醒。</div>
+      </div>
+
+      <!-- Skill 2: Financial Goals -->
+      <div class="skill-panel">
+        <h3>② 儲蓄目標計畫</h3>
+        <p class="skill-muted">參考 Financial Goals：設定期限，計算距離目標還差多少、每月應存多少。</p>
+        <div class="skill-field">
+          <label for="goalDeadlineInput">預計完成日期</label>
+          <input type="date" id="goalDeadlineInput">
+        </div>
+        <div class="skill-result" id="goalPlanResult" aria-live="polite"></div>
+        <p class="skill-muted">目標名稱、目標金額與已存金額沿用上方「我的存錢罐目標」，可點選「修改目標」調整。</p>
+      </div>
+
+      <!-- Skill 3: Zero-Based Budget -->
+      <div class="skill-panel">
+        <h3>③ 零基預算收入分配模擬器</h3>
+        <p class="skill-muted">參考 Zero-Based Budget：將收入分配給不同用途，讓每一筆錢都有安排。</p>
+        <div class="skill-field">
+          <label for="allocationIncomeInput">本次要分配的收入（元）</label>
+          <input type="number" id="allocationIncomeInput" min="0" step="100" value="30000" oninput="renderAllocation()">
+        </div>
+        <div class="skill-list" id="allocationFields"></div>
+        <div class="skill-result" id="allocationSummary" aria-live="polite"></div>
+        <div class="skill-actions">
+          <button class="btn-outline" type="button" onclick="resetAllocation()">重設分配</button>
+          <button class="btn-primary" type="button" onclick="applyAllocationSavings()">將儲蓄分配額加入存錢罐</button>
+        </div>
+        <p class="skill-muted" style="margin-top:8px;">模擬器只計算分配，不會自動扣除記帳餘額；按下加入存錢罐才會執行轉存。</p>
+      </div>
+
+      <!-- Learning reflection / guidance -->
+      <div class="skill-panel">
+        <h3>④ 小豬理財學習提醒</h3>
+        <p class="skill-muted">依照目前記帳結果提供簡單的規則式提醒，並非連接生成式 AI 或個人化投資建議。</p>
+        <div class="skill-result skill-advice" id="financeLearningAdvice" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Quick Entry Form -->
   <section class="card">
     <div class="card-title">
@@ -905,7 +993,11 @@
     jarGoalName: '繪圖水彩組',
     jarTarget: 500,
     jarSaved: 150,
-    transactions: []
+    transactions: [],
+    monthlyPlanIncome: 30000,
+    allocationIncome: 30000,
+    allocation: { housing: 8000, food: 6000, transport: 2000, wants: 3000, savings: 11000 },
+    goalDeadline: ''
   };
 
   function getTodayStr() {
@@ -954,6 +1046,11 @@
       }
     }
     document.getElementById('dateInput').value = getTodayStr();
+    const monthlyInput = document.getElementById('monthlyIncomeInput');
+    const allocationInput = document.getElementById('allocationIncomeInput');
+    if (monthlyInput) monthlyInput.value = state.monthlyPlanIncome ?? 30000;
+    if (allocationInput) allocationInput.value = state.allocationIncome ?? 30000;
+    if (!state.allocation) state.allocation = { housing: 8000, food: 6000, transport: 2000, wants: 3000, savings: 11000 };
     renderAll();
   }
 
@@ -1086,6 +1183,10 @@
       jarGoalName: '繪圖水彩組',
       jarTarget: 500,
       jarSaved: 200,
+      monthlyPlanIncome: 30000,
+      allocationIncome: 30000,
+      allocation: { housing: 8000, food: 6000, transport: 2000, wants: 3000, savings: 11000 },
+      goalDeadline: '',
       transactions: [
         { id: 101, type: 'income', amount: 500, nature: 'income', category: '零用錢', date: today, note: '本週零用錢發放' },
         { id: 102, type: 'expense', amount: 110, nature: 'need', category: '文具書籍', date: today, note: '買筆記本與尺' },
@@ -1104,10 +1205,210 @@
       jarGoalName: '繪圖水彩組',
       jarTarget: 500,
       jarSaved: 0,
-      transactions: []
+      transactions: [],
+      monthlyPlanIncome: 30000,
+      allocationIncome: 30000,
+      allocation: { housing: 8000, food: 6000, transport: 2000, wants: 3000, savings: 11000 },
+      goalDeadline: ''
     };
     saveState();
     renderAll();
+  }
+
+
+  // ===== GitHub Skills integration =====
+  // Skill 1: Personal Budget Planner (50/30/20 planning framework)
+  function renderBudgetPlanner() {
+    const incomeInput = document.getElementById('monthlyIncomeInput');
+    const adviceEl = document.getElementById('budgetAdvice');
+    if (!incomeInput || !adviceEl) return;
+
+    const income = Math.max(0, Number(incomeInput.value) || 0);
+    state.monthlyPlanIncome = income;
+    const needs = Math.round(income * 0.5);
+    const wants = Math.round(income * 0.3);
+    const savings = income - needs - wants;
+
+    document.getElementById('budgetPlanResult').innerHTML = `
+      <div><strong>必要支出 50%</strong>：$${needs.toLocaleString('zh-TW')}</div>
+      <div class="skill-progress"><div style="width:50%"></div></div>
+      <div><strong>想要支出 30%</strong>：$${wants.toLocaleString('zh-TW')}</div>
+      <div class="skill-progress"><div style="width:30%;background:var(--warn-amber)"></div></div>
+      <div><strong>儲蓄 20%</strong>：$${savings.toLocaleString('zh-TW')}</div>
+      <div class="skill-progress"><div style="width:20%;background:var(--pig-pink)"></div></div>
+      <div class="skill-muted">以上為參考比例，可依實際收入與生活需求調整。</div>
+    `;
+
+    const expenseTotal = state.transactions
+      .filter(t => t.type === 'expense')
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+    const incomeTotal = state.transactions
+      .filter(t => t.type === 'income')
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+    let advice = `以每月 $${income.toLocaleString('zh-TW')} 作為規劃基準：\n`;
+    advice += `• 必要支出可先抓 $${needs.toLocaleString('zh-TW')}。\n`;
+    advice += `• 想要支出可先抓 $${wants.toLocaleString('zh-TW')}。\n`;
+    advice += `• 儲蓄目標可先抓 $${savings.toLocaleString('zh-TW')}。\n`;
+    if (incomeTotal > 0) {
+      advice += `\n目前記帳累計收入 $${incomeTotal.toLocaleString('zh-TW')}、支出 $${expenseTotal.toLocaleString('zh-TW')}。請留意這是累計紀錄，不一定等於單月數字。`;
+    } else {
+      advice += `\n小提醒：先記錄收入與支出，之後就能比較實際花費和預算的差異。`;
+    }
+    adviceEl.textContent = advice;
+  }
+
+  // Skill 2: Financial Goals (reuse the original savings jar data)
+  function renderGoalPlanner() {
+    const deadlineInput = document.getElementById('goalDeadlineInput');
+    if (!deadlineInput) return;
+
+    if (state.goalDeadline && !deadlineInput.value) {
+      deadlineInput.value = state.goalDeadline;
+    }
+
+    const remaining = Math.max(0, Number(state.jarTarget) - Number(state.jarSaved));
+    const now = new Date();
+    const deadline = deadlineInput.value ? new Date(deadlineInput.value + 'T23:59:59') : null;
+    let months = 0;
+    if (deadline && !Number.isNaN(deadline.getTime())) {
+      months = Math.max(1, (deadline.getFullYear() - now.getFullYear()) * 12 +
+        (deadline.getMonth() - now.getMonth()) + (deadline.getDate() >= now.getDate() ? 1 : 0));
+    }
+
+    const monthly = months > 0 ? Math.ceil(remaining / months) : 0;
+    const progress = state.jarTarget > 0
+      ? Math.min(100, Math.round((state.jarSaved / state.jarTarget) * 100)) : 0;
+
+    document.getElementById('goalPlanResult').innerHTML = `
+      <div><strong>${escapeHtml(state.jarGoalName)}</strong></div>
+      <div>目標：$${Number(state.jarTarget).toLocaleString('zh-TW')}</div>
+      <div>已存：$${Number(state.jarSaved).toLocaleString('zh-TW')}（${progress}%）</div>
+      <div>距離目標：$${remaining.toLocaleString('zh-TW')}</div>
+      ${deadline ? `<div>預計期限：${deadlineInput.value}</div>
+      <div><strong>每月至少存：$${monthly.toLocaleString('zh-TW')}</strong></div>` :
+      '<div class="skill-muted">請選擇預計完成日期，即可計算每月應存金額。</div>'}
+    `;
+    state.goalDeadline = deadlineInput.value;
+  }
+
+  // Skill 3: Zero-Based Budget
+  const allocationLabels = {
+    housing: '生活／住宿',
+    food: '飲食',
+    transport: '交通',
+    wants: '娛樂／個人需求',
+    savings: '儲蓄'
+  };
+
+  function renderAllocation() {
+    const income = Math.max(0, Number(document.getElementById('allocationIncomeInput')?.value) || 0);
+    state.allocationIncome = income;
+    const keys = Object.keys(allocationLabels);
+    const fields = document.getElementById('allocationFields');
+    if (!fields) return;
+
+    fields.innerHTML = keys.map(key => `
+      <div class="skill-row">
+        <label for="alloc-${key}">${allocationLabels[key]}</label>
+        <input id="alloc-${key}" type="number" min="0" step="100"
+          value="${Math.max(0, Number(state.allocation[key]) || 0)}"
+          oninput="updateAllocation('${key}', this.value)">
+      </div>
+    `).join('');
+
+    const allocated = keys.reduce((sum, key) => sum + Math.max(0, Number(state.allocation[key]) || 0), 0);
+    const remaining = income - allocated;
+    const summary = document.getElementById('allocationSummary');
+    summary.innerHTML = `
+      <div>收入：<strong>$${income.toLocaleString('zh-TW')}</strong></div>
+      <div>已分配：<strong>$${allocated.toLocaleString('zh-TW')}</strong></div>
+      <div class="skill-status" style="color:${remaining < 0 ? 'var(--danger-red)' : remaining === 0 ? 'var(--safe-green)' : 'var(--warn-amber)'}">
+        ${remaining < 0 ? `超出收入 $${Math.abs(remaining).toLocaleString('zh-TW')}` :
+          remaining === 0 ? '已完成分配！每一筆收入都有用途。' :
+          `尚有 $${remaining.toLocaleString('zh-TW')} 尚未分配`}
+      </div>
+    `;
+  }
+
+  function updateAllocation(key, value) {
+    state.allocation[key] = Math.max(0, Number(value) || 0);
+    const input = document.getElementById('alloc-' + key);
+    if (input && input.value !== String(state.allocation[key])) input.value = state.allocation[key];
+    renderAllocationSummaryOnly();
+    saveState();
+  }
+
+  function renderAllocationSummaryOnly() {
+    const income = Math.max(0, Number(document.getElementById('allocationIncomeInput')?.value) || 0);
+    const keys = Object.keys(allocationLabels);
+    const allocated = keys.reduce((sum, key) => sum + Math.max(0, Number(state.allocation[key]) || 0), 0);
+    const remaining = income - allocated;
+    const summary = document.getElementById('allocationSummary');
+    if (!summary) return;
+    summary.innerHTML = `
+      <div>收入：<strong>$${income.toLocaleString('zh-TW')}</strong></div>
+      <div>已分配：<strong>$${allocated.toLocaleString('zh-TW')}</strong></div>
+      <div class="skill-status" style="color:${remaining < 0 ? 'var(--danger-red)' : remaining === 0 ? 'var(--safe-green)' : 'var(--warn-amber)'}">
+        ${remaining < 0 ? `超出收入 $${Math.abs(remaining).toLocaleString('zh-TW')}` :
+          remaining === 0 ? '已完成分配！每一筆收入都有用途。' :
+          `尚有 $${remaining.toLocaleString('zh-TW')} 尚未分配`}
+      </div>
+    `;
+  }
+
+  function resetAllocation() {
+    state.allocation = { housing: 8000, food: 6000, transport: 2000, wants: 3000, savings: 11000 };
+    document.getElementById('allocationIncomeInput').value = 30000;
+    renderAllocation();
+    saveState();
+  }
+
+  function applyAllocationSavings() {
+    const amount = Math.max(0, Number(state.allocation.savings) || 0);
+    if (!amount) {
+      alert('請先設定大於 0 的儲蓄分配金額。');
+      return;
+    }
+    const balance = getSpendableBalance();
+    if (amount > balance) {
+      alert(`目前可花用餘額只有 $${balance.toLocaleString('zh-TW')}，無法轉存 $${amount.toLocaleString('zh-TW')}。請先確認記帳資料。`);
+      return;
+    }
+    state.jarSaved += amount;
+    saveState();
+    renderAll();
+    alert(`已將 $${amount.toLocaleString('zh-TW')} 加入「${state.jarGoalName}」存錢罐！`);
+  }
+
+  function renderFinanceSkills() {
+    renderBudgetPlanner();
+    renderGoalPlanner();
+    renderAllocation();
+    renderLearningAdvice();
+    saveState();
+  }
+
+  function renderLearningAdvice() {
+    const el = document.getElementById('financeLearningAdvice');
+    if (!el) return;
+    const income = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+    const expense = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+    const need = state.transactions.filter(t => t.type === 'expense' && t.nature === 'need').reduce((s, t) => s + t.amount, 0);
+    const want = state.transactions.filter(t => t.type === 'expense' && t.nature === 'want').reduce((s, t) => s + t.amount, 0);
+    let message = '';
+    if (!state.transactions.length) {
+      message = '目前還沒有收支紀錄。先從「快速記一筆」開始，累積資料後再觀察自己的消費習慣。';
+    } else {
+      message = `目前累計收入 $${income.toLocaleString('zh-TW')}，累計支出 $${expense.toLocaleString('zh-TW')}。\n`;
+      if (expense > income) message += '支出已高於累計收入，建議先檢查非必要消費，並確認是否有漏記收入。\n';
+      else message += `記帳差額為 $${(income - expense).toLocaleString('zh-TW')}，可依實際需求安排預算與儲蓄。\n`;
+      if (need + want > 0) {
+        const wantRate = Math.round(want / (need + want) * 100);
+        message += `想要型消費約占支出的 ${wantRate}%。可以回顧這些消費是否符合自己的優先順序。`;
+      }
+    }
+    el.textContent = message;
   }
 
   function renderAll() {
@@ -1196,6 +1497,10 @@
     document.getElementById('jarPercentDisplay').textContent = `${jarPct}%`;
 
     renderLedger();
+    renderBudgetPlanner();
+    renderGoalPlanner();
+    renderAllocation();
+    renderLearningAdvice();
   }
 
   function renderLedger() {
@@ -1249,6 +1554,18 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   }
+
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const deadlineInput = document.getElementById('goalDeadlineInput');
+    if (deadlineInput) {
+      deadlineInput.addEventListener('change', () => {
+        state.goalDeadline = deadlineInput.value;
+        saveState();
+        renderGoalPlanner();
+      });
+    }
+  });
 
   loadState();
 </script>
