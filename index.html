@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小豬理財小管家 — 每週零用錢預算上限提醒版</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-main: #FDF8F2;
+    --bg-card: #FFFDF9;
+    --primary-brown: #8C6239;
+    --dark-brown: #5A3E24;
+    --light-brown: #F3E8DC;
+    --border-brown: #E6D5C3;
+    --pig-pink: #F4A29E;
+    --pig-dark-pink: #E07A75;
+    --safe-green: #6B9E78;
+    --safe-green-bg: #EBF4EE;
+    --warn-amber: #E09F5A;
+    --warn-amber-bg: #FDF3E6;
+    --danger-red: #D96B52;
+    --danger-red-bg: #FBECE8;
+    --shadow: 0 4px 14px rgba(140, 98, 57, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+    background-color: var(--bg-main);
+    color: var(--dark-brown);
+    line-height: 1.6;
+    padding: 20px 16px 60px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed var(--border-brown);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-brown);
+    letter-spacing: 0.5px;
+  }
+
+  .badge-edition {
+    background: var(--light-brown);
+    color: var(--primary-brown);
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border-brown);
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 12px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button:active {
+    transform: scale(0.98);
+  }
+
+  .btn-outline {
+    background: var(--bg-card);
+    color: var(--primary-brown);
+    border: 1.5px solid var(--border-brown);
+    padding: 8px 14px;
+    font-size: 0.9rem;
+  }
+
+  .btn-outline:hover {
+    background: var(--light-brown);
+  }
+
+  .btn-primary {
+    background: var(--primary-brown);
+    color: #FFFFFF;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover {
+    background: var(--dark-brown);
+  }
+
+  .btn-green {
+    background: var(--safe-green);
+    color: #FFFFFF;
+    padding: 10px 16px;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .btn-green:hover {
+    opacity: 0.92;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-brown);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary-brown);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-title-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Mascot Banner */
+  .mascot-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: linear-gradient(135deg, #FFFDF9 0%, #F9EFE3 100%);
+  }
+
+  .pig-avatar {
+    flex-shrink: 0;
+    width: 108px;
+    height: 108px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    border: 2px solid var(--border-brown);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(140, 98, 57, 0.08);
+  }
+
+  .speech-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .speech-bubble {
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-brown);
+    border-radius: 16px;
+    padding: 14px 18px;
+    font-size: 1rem;
+    color: var(--dark-brown);
+    position: relative;
+  }
+
+  .mascot-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mascot-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--primary-brown);
+  }
+
+  /* Weekly Budget Alert Section */
+  .weekly-header-meta {
+    font-size: 0.88rem;
+    color: var(--primary-brown);
+    background: var(--light-brown);
+    padding: 4px 12px;
+    border-radius: 12px;
+  }
+
+  .weekly-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stat-pill {
+    background: var(--bg-main);
+    border: 1px solid var(--border-brown);
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+
+  .stat-pill .label {
+    font-size: 0.85rem;
+    color: var(--primary-brown);
+  }
+
+  .stat-pill .val {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .progress-wrapper {
+    position: relative;
+    margin: 14px 0 10px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 22px;
+    background: var(--light-brown);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border-brown);
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 10px;
+    transition: width 0.4s ease, background-color 0.3s ease;
+    background-color: var(--safe-green);
+  }
+
+  .threshold-marker {
+    position: absolute;
+    left: 80%;
+    top: -4px;
+    bottom: -4px;
+    width: 2px;
+    background: var(--primary-brown);
+    z-index: 2;
+  }
+
+  .threshold-label {
+    position: absolute;
+    left: 80%;
+    top: -22px;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--primary-brown);
+    white-space: nowrap;
+  }
+
+  .alert-banner {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+
+  .alert-safe {
+    background: var(--safe-green-bg);
+    color: #3B6646;
+    border: 1px solid #BBD8C3;
+  }
+
+  .alert-warn {
+    background: var(--warn-amber-bg);
+    color: #8F5A1E;
+    border: 1px solid #EED1AA;
+  }
+
+  .alert-danger {
+    background: var(--danger-red-bg);
+    color: #963925;
+    border: 1px solid #EABEB4;
+  }
+
+  .budget-edit-box {
+    display: none;
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--bg-main);
+    border-radius: 12px;
+    border: 1px dashed var(--border-brown);
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .budget-edit-box.active {
+    display: flex;
+  }
+
+  /* Grid Layout */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .summary-numbers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .num-box {
+    background: var(--bg-main);
+    padding: 12px 10px;
+    border-radius: 14px;
+    border: 1px solid var(--border-brown);
+    text-align: center;
+  }
+
+  .num-box span {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--primary-brown);
+  }
+
+  .num-box strong {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .nw-bar {
+    height: 18px;
+    border-radius: 10px;
+    background: var(--light-brown);
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--border-brown);
+    margin: 8px 0;
+  }
+
+  .nw-need {
+    background: var(--safe-green);
+    height: 100%;
+    transition: width 0.3s ease;
+  }
+
+  .nw-want {
+    background: var(--warn-amber);
+    height: 100%;
+    transition: width 0.3s ease;
+  }
+
+  .nw-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+  }
+
+  /* Savings Jar */
+  .jar-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .jar-goal-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .jar-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .jar-edit-form {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-brown);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .jar-edit-form.active {
+    display: flex;
+  }
+
+  /* Form & Ledger */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    align-items: end;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .form-group label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--primary-brown);
+  }
+
+  input, select {
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-brown);
+    background: #FFFFFF;
+    color: var(--dark-brown);
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary-brown);
+  }
+
+  .type-toggle {
+    display: flex;
+    background: var(--light-brown);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border-brown);
+  }
+
+  .type-btn {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--primary-brown);
+    justify-content: center;
+    font-size: 0.9rem;
+  }
+
+  .type-btn.active {
+    background: var(--primary-brown);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .filter-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: var(--bg-main);
+    border: 1px solid var(--border-brown);
+    color: var(--primary-brown);
+    font-size: 0.86rem;
+  }
+
+  .filter-chip.active {
+    background: var(--primary-brown);
+    color: #FFFFFF;
+    border-color: var(--primary-brown);
+    font-weight: 700;
+  }
+
+  .ledger-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ledger-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--bg-main);
+    border: 1px solid var(--border-brown);
+    border-radius: 14px;
+    gap: 12px;
+  }
+
+  .ledger-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .tag-badge {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .tag-need {
+    background: var(--safe-green-bg);
+    color: #3B6646;
+  }
+
+  .tag-want {
+    background: var(--warn-amber-bg);
+    color: #8F5A1E;
+  }
+
+  .tag-income {
+    background: #E8F0FA;
+    color: #335C8A;
+  }
+
+  .ledger-meta {
+    font-size: 0.82rem;
+    color: var(--primary-brown);
+  }
+
+  .ledger-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .amount-pos {
+    color: var(--safe-green);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .amount-neg {
+    color: var(--danger-red);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .btn-del {
+    background: transparent;
+    color: #A88E76;
+    padding: 4px 8px;
+    font-size: 0.85rem;
+  }
+
+  .btn-del:hover {
+    color: var(--danger-red);
+    background: var(--danger-red-bg);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px;
+    color: var(--primary-brown);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 720px) {
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
+    .mascot-card {
+      flex-direction: column;
+      text-align: center;
+    }
+    .weekly-stats-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 256 256" fill="none" stroke="#8C6239" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="128" cy="128" r="96" fill="#F9EFE3"/>
+        <path d="M128 72v112M96 104c0-14 14-24 32-24s32 10 32 24-14 20-32 24-32 10-32 24 14 24 32 24 32-10 32-24"/>
+      </svg>
+      <h1>小豬理財小管家</h1>
+      <span class="badge-edition">每週預算上限提醒版</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline" onclick="loadSampleData()">
+        <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M128 32v128m-48-48 48 48 48-48M40 208h176"/></svg>
+        載入範例（接近預算上限情境）
+      </button>
+      <button class="btn-outline" onclick="resetAllData()">
+        <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M32 128a96 96 0 1 1 28 68"/><path d="M32 200v-48h48"/></svg>
+        清空重設
+      </button>
+    </div>
+  </header>
+
+  <!-- Mascot Card -->
+  <section class="card mascot-card">
+    <div class="pig-avatar" aria-label="穿吊帶褲的皮皮豬">
+      <svg width="88" height="88" viewBox="0 0 200 200">
+        <!-- Ears -->
+        <path d="M52 68 C36 42, 62 30, 76 54 Z" fill="#F4A29E" stroke="#8C6239" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M148 68 C164 42, 138 30, 124 54 Z" fill="#F4A29E" stroke="#8C6239" stroke-width="4" stroke-linejoin="round"/>
+        <!-- Body / Overalls -->
+        <path d="M54 176 C54 134, 146 134, 146 176 Z" fill="#7FA6C9" stroke="#8C6239" stroke-width="4"/>
+        <path d="M74 136 L74 162 M126 136 L126 162" stroke="#5A7D9E" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="74" cy="158" r="4" fill="#F7D070"/>
+        <circle cx="126" cy="158" r="4" fill="#F7D070"/>
+        <!-- Head -->
+        <circle cx="100" cy="96" r="48" fill="#FAD0CE" stroke="#8C6239" stroke-width="4"/>
+        <!-- Eyes -->
+        <circle cx="82" cy="86" r="5" fill="#5A3E24"/>
+        <circle cx="118" cy="86" r="5" fill="#5A3E24"/>
+        <circle cx="84" cy="84" r="1.8" fill="#FFFFFF"/>
+        <circle cx="120" cy="84" r="1.8" fill="#FFFFFF"/>
+        <!-- Cheeks -->
+        <ellipse cx="68" cy="98" rx="7" ry="4" fill="#F4A29E" opacity="0.7"/>
+        <ellipse cx="132" cy="98" rx="7" ry="4" fill="#F4A29E" opacity="0.7"/>
+        <!-- Snout -->
+        <ellipse cx="100" cy="103" rx="18" ry="13" fill="#F4A29E" stroke="#8C6239" stroke-width="3.5"/>
+        <circle cx="94" cy="103" r="3" fill="#8C6239"/>
+        <circle cx="106" cy="103" r="3" fill="#8C6239"/>
+        <!-- Smile -->
+        <path d="M90 122 Q100 130 110 122" fill="none" stroke="#8C6239" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="speech-area">
+      <div class="speech-bubble" id="mascotSpeech">
+        嗨！我是穿吊帶褲的皮皮豬，我們一起守護這週的零用錢預算吧！
+      </div>
+      <div class="mascot-footer">
+        <span class="mascot-name">管家：穿吊帶褲的皮皮豬</span>
+        <button class="btn-outline" onclick="nextPigTip()">
+          <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M128 24a80 80 0 0 0-48 144v24h96v-24a80 80 0 0 0-48-144Z"/><path d="M96 224h64"/></svg>
+          小豬小叮嚀
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Weekly Budget Alert Card -->
+  <section class="card">
+    <div class="card-title">
+      <div class="card-title-left">
+        <svg width="22" height="22" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><rect x="40" y="40" width="176" height="176" rx="16"/><path d="M176 24v32M80 24v32M40 88h176"/></svg>
+        <span>本週零用錢預算上限追蹤</span>
+        <span class="weekly-header-meta" id="weekRangeText">本週（週一至週日）</span>
+      </div>
+      <button class="btn-outline" onclick="toggleBudgetEdit()">設定每週預算</button>
+    </div>
+
+    <div class="budget-edit-box" id="budgetEditBox">
+      <label for="weeklyLimitInput" style="font-weight:700;font-size:0.9rem;">每週預算上限（元）：</label>
+      <input type="number" id="weeklyLimitInput" min="1" step="10" style="width:130px;">
+      <button class="btn-primary" onclick="saveWeeklyLimit()">儲存上限</button>
+    </div>
+
+    <div class="weekly-stats-row">
+      <div class="stat-pill">
+        <div class="label">每週預算上限</div>
+        <div class="val" id="weeklyLimitDisplay">$300</div>
+      </div>
+      <div class="stat-pill">
+        <div class="label">本週已花費</div>
+        <div class="val" id="weeklySpentDisplay">$0</div>
+      </div>
+      <div class="stat-pill">
+        <div class="label">本週剩餘額度</div>
+        <div class="val" id="weeklyRemainDisplay">$300</div>
+      </div>
+    </div>
+
+    <div style="padding-top: 16px;">
+      <div class="progress-wrapper">
+        <span class="threshold-label">80% 提醒線</span>
+        <div class="progress-track">
+          <div class="threshold-marker"></div>
+          <div class="progress-fill" id="weeklyProgressBar"></div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--primary-brown);">
+        <span>本週預算使用率：<strong id="weeklyPercentText">0%</strong></span>
+        <span>（轉存進存錢罐不計入每週消費）</span>
+      </div>
+    </div>
+
+    <div class="alert-banner alert-safe" id="weeklyAlertBanner">
+      <span id="weeklyAlertText">綠燈安全區：本週花費還在控制內，繼續保持好習慣！</span>
+    </div>
+  </section>
+
+  <!-- Summary & Savings Jar -->
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-title">
+        <div class="card-title-left">
+          <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M32 208h192M48 168l48-48 40 32 72-80"/></svg>
+          <span>零用錢與「需要／想要」分析</span>
+        </div>
+      </div>
+      <div class="summary-numbers">
+        <div class="num-box">
+          <span>可花用餘額</span>
+          <strong id="balanceDisplay">$0</strong>
+        </div>
+        <div class="num-box">
+          <span>總收入</span>
+          <strong id="incomeDisplay" style="color:var(--safe-green);">$0</strong>
+        </div>
+        <div class="num-box">
+          <span>總支出</span>
+          <strong id="expenseDisplay" style="color:var(--danger-red);">$0</strong>
+        </div>
+      </div>
+
+      <div style="font-size:0.9rem; font-weight:700; margin-bottom:4px;">需要 vs. 想要花費比例</div>
+      <div class="nw-bar">
+        <div class="nw-need" id="needBar" style="width:50%;"></div>
+        <div class="nw-want" id="wantBar" style="width:50%;"></div>
+      </div>
+      <div class="nw-legend">
+        <span style="color:var(--safe-green); font-weight:700;">需要（Need）：<span id="needPercent">0%</span></span>
+        <span style="color:var(--warn-amber); font-weight:700;">想要（Want）：<span id="wantPercent">0%</span></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <div class="card-title-left">
+          <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="136" r="80"/><path d="M104 40h48"/></svg>
+          <span>我的存錢罐目標</span>
+        </div>
+        <button class="btn-outline" onclick="toggleJarEdit()">修改目標</button>
+      </div>
+
+      <div class="jar-info">
+        <span class="jar-goal-name" id="jarGoalNameDisplay">繪圖水彩組</span>
+        <span>已存 <strong id="jarSavedDisplay">$0</strong> / 目標 <strong id="jarTargetDisplay">$500</strong></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="jarProgressBar" style="background-color: var(--warn-amber);"></div>
+      </div>
+      <div style="text-align:right; font-size:0.85rem; margin-top:4px; color:var(--primary-brown);">
+        達成進度：<strong id="jarPercentDisplay">0%</strong>
+      </div>
+
+      <div class="jar-actions">
+        <input type="number" id="transferAmountInput" placeholder="轉存金額" min="1" style="width:120px;">
+        <button class="btn-green" onclick="transferToJar()">從餘額轉存進存錢罐</button>
+      </div>
+
+      <div class="jar-edit-form" id="jarEditForm">
+        <input type="text" id="jarNameInput" placeholder="目標名稱" style="flex:1; min-width:120px;">
+        <input type="number" id="jarTargetInput" placeholder="目標金額" min="10" style="width:110px;">
+        <button class="btn-primary" onclick="saveJarGoal()">儲存目標</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Quick Entry Form -->
+  <section class="card">
+    <div class="card-title">
+      <div class="card-title-left">
+        <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M128 48v160M48 128h160"/></svg>
+        <span>快速記一筆</span>
+      </div>
+    </div>
+
+    <form id="entryForm" class="form-grid" onsubmit="handleAddEntry(event)">
+      <div class="form-group">
+        <label>收支類型</label>
+        <div class="type-toggle">
+          <button type="button" class="type-btn active" id="btnTypeExpense" onclick="setEntryType('expense')">支出</button>
+          <button type="button" class="type-btn" id="btnTypeIncome" onclick="setEntryType('income')">收入</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="amountInput">金額（元）</label>
+        <input type="number" id="amountInput" min="1" required placeholder="例如：45">
+      </div>
+
+      <div class="form-group" id="natureGroup">
+        <label for="natureSelect">消費性質</label>
+        <select id="natureSelect">
+          <option value="need">需要（Need）</option>
+          <option value="want">想要（Want）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="categorySelect">分類</label>
+        <select id="categorySelect">
+          <option value="文具書籍">文具書籍</option>
+          <option value="餐飲點心">餐飲點心</option>
+          <option value="玩具扭蛋">玩具扭蛋</option>
+          <option value="交通日常">交通日常</option>
+          <option value="零用錢">零用錢</option>
+          <option value="獎勵金">獎勵金</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="dateInput">日期</label>
+        <input type="date" id="dateInput" required>
+      </div>
+
+      <div class="form-group">
+        <label for="noteInput">簡短備註</label>
+        <input type="text" id="noteInput" placeholder="例如：買自動鉛筆">
+      </div>
+
+      <div class="form-group">
+        <button type="submit" class="btn-primary" style="justify-content:center;">加入紀錄</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Ledger List -->
+  <section class="card">
+    <div class="card-title">
+      <div class="card-title-left">
+        <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M40 64h176M40 128h176M40 192h176"/></svg>
+        <span>收支明細紀錄</span>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-chip active" onclick="setFilter('all', this)">全部紀錄</button>
+      <button class="filter-chip" onclick="setFilter('week_expense', this)">本週花費</button>
+      <button class="filter-chip" onclick="setFilter('income', this)">收入</button>
+      <button class="filter-chip" onclick="setFilter('need', this)">需要</button>
+      <button class="filter-chip" onclick="setFilter('want', this)">想要</button>
+    </div>
+
+    <div class="ledger-list" id="ledgerList"></div>
+  </section>
+</div>
+
+<script>
+  const STORAGE_KEY = 'piggy_weekly_budget_steward_v1';
+
+  const PIG_TIPS = [
+    '每週先設定好預算上限，買東西前看一眼剩餘額度，就不怕月底沒錢花囉！',
+    '看到好想買的貼紙或扭蛋時，先等三分鐘，想想它是「需要」還是「想要」吧！',
+    '把零用錢轉存進存錢罐不會算進每週花費，反而是離夢想更近一步喔！',
+    '當本週預算超過 80% 亮起橘黃提醒燈時，試著把剩下的額度留給真正需要的文具或餐點吧！',
+    '每週日晚上和皮皮豬一起檢查本週明細，看看哪一筆花費最值得！'
+  ];
+
+  let tipIndex = 0;
+  let currentType = 'expense';
+  let currentFilter = 'all';
+
+  let state = {
+    weeklyLimit: 300,
+    jarGoalName: '繪圖水彩組',
+    jarTarget: 500,
+    jarSaved: 150,
+    transactions: []
+  };
+
+  function getTodayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function getWeekBounds(refDate = new Date()) {
+    const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+    const dayOfWeek = d.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+    const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = new Date(d);
+    monday.setDate(d.getDate() + diffToMon);
+    monday.setHours(0, 0, 0, 0);
+
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+    sunday.setHours(23, 59, 59, 999);
+
+    return { monday, sunday };
+  }
+
+  function formatShortDate(dateObj) {
+    return `${dateObj.getMonth() + 1}/${dateObj.getDate()}`;
+  }
+
+  function isDateInCurrentWeek(dateStr) {
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return false;
+    const target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0);
+    const { monday, sunday } = getWeekBounds();
+    return target >= monday && target <= sunday;
+  }
+
+  function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    document.getElementById('dateInput').value = getTodayStr();
+    renderAll();
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function setEntryType(type) {
+    currentType = type;
+    document.getElementById('btnTypeExpense').classList.toggle('active', type === 'expense');
+    document.getElementById('btnTypeIncome').classList.toggle('active', type === 'income');
+    document.getElementById('natureGroup').style.display = type === 'expense' ? 'flex' : 'none';
+    const catSelect = document.getElementById('categorySelect');
+    catSelect.value = type === 'income' ? '零用錢' : '文具書籍';
+  }
+
+  function handleAddEntry(e) {
+    e.preventDefault();
+    const amount = Number(document.getElementById('amountInput').value);
+    if (!amount || amount <= 0) return;
+
+    const nature = currentType === 'expense' ? document.getElementById('natureSelect').value : 'income';
+    const category = document.getElementById('categorySelect').value;
+    const date = document.getElementById('dateInput').value || getTodayStr();
+    const note = document.getElementById('noteInput').value.trim() || category;
+
+    state.transactions.unshift({
+      id: Date.now(),
+      type: currentType,
+      amount,
+      nature,
+      category,
+      date,
+      note
+    });
+
+    document.getElementById('amountInput').value = '';
+    document.getElementById('noteInput').value = '';
+    saveState();
+    renderAll();
+  }
+
+  function deleteTransaction(id) {
+    state.transactions = state.transactions.filter(t => t.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function toggleBudgetEdit() {
+    const box = document.getElementById('budgetEditBox');
+    box.classList.toggle('active');
+    if (box.classList.contains('active')) {
+      document.getElementById('weeklyLimitInput').value = state.weeklyLimit;
+    }
+  }
+
+  function saveWeeklyLimit() {
+    const val = Number(document.getElementById('weeklyLimitInput').value);
+    if (val && val > 0) {
+      state.weeklyLimit = val;
+      saveState();
+      renderAll();
+    }
+    document.getElementById('budgetEditBox').classList.remove('active');
+  }
+
+  function toggleJarEdit() {
+    const form = document.getElementById('jarEditForm');
+    form.classList.toggle('active');
+    if (form.classList.contains('active')) {
+      document.getElementById('jarNameInput').value = state.jarGoalName;
+      document.getElementById('jarTargetInput').value = state.jarTarget;
+    }
+  }
+
+  function saveJarGoal() {
+    const name = document.getElementById('jarNameInput').value.trim();
+    const target = Number(document.getElementById('jarTargetInput').value);
+    if (name) state.jarGoalName = name;
+    if (target && target > 0) state.jarTarget = target;
+    saveState();
+    renderAll();
+    document.getElementById('jarEditForm').classList.remove('active');
+  }
+
+  function getSpendableBalance() {
+    let income = 0;
+    let expense = 0;
+    state.transactions.forEach(t => {
+      if (t.type === 'income') income += t.amount;
+      else expense += t.amount;
+    });
+    return Math.max(0, income - expense - state.jarSaved);
+  }
+
+  function transferToJar() {
+    const input = document.getElementById('transferAmountInput');
+    const amount = Number(input.value);
+    const balance = getSpendableBalance();
+    if (!amount || amount <= 0) {
+      alert('請輸入大於 0 的轉存金額喔！');
+      return;
+    }
+    if (amount > balance) {
+      alert(`目前可花用零用錢餘額只有 $${balance}，先記一筆收入再轉存吧！`);
+      return;
+    }
+    state.jarSaved += amount;
+    input.value = '';
+    saveState();
+    renderAll();
+  }
+
+  function setFilter(filter, btnEl) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    renderLedger();
+  }
+
+  function nextPigTip() {
+    document.getElementById('mascotSpeech').textContent = PIG_TIPS[tipIndex];
+    tipIndex = (tipIndex + 1) % PIG_TIPS.length;
+  }
+
+  function loadSampleData() {
+    const today = getTodayStr();
+    state = {
+      weeklyLimit: 300,
+      jarGoalName: '繪圖水彩組',
+      jarTarget: 500,
+      jarSaved: 200,
+      transactions: [
+        { id: 101, type: 'income', amount: 500, nature: 'income', category: '零用錢', date: today, note: '本週零用錢發放' },
+        { id: 102, type: 'expense', amount: 110, nature: 'need', category: '文具書籍', date: today, note: '買筆記本與尺' },
+        { id: 103, type: 'expense', amount: 90, nature: 'want', category: '餐飲點心', date: today, note: '放學買珍珠鮮奶' },
+        { id: 104, type: 'expense', amount: 55, nature: 'want', category: '玩具扭蛋', date: today, note: '可愛貼紙包' }
+      ]
+    };
+    saveState();
+    renderAll();
+  }
+
+  function resetAllData() {
+    if (!confirm('確定要清空所有記帳與存錢罐紀錄，重新開始嗎？')) return;
+    state = {
+      weeklyLimit: 300,
+      jarGoalName: '繪圖水彩組',
+      jarTarget: 500,
+      jarSaved: 0,
+      transactions: []
+    };
+    saveState();
+    renderAll();
+  }
+
+  function renderAll() {
+    const { monday, sunday } = getWeekBounds();
+    document.getElementById('weekRangeText').textContent =
+      `本週（${formatShortDate(monday)} 週一 ～ ${formatShortDate(sunday)} 週日）`;
+
+    let totalIncome = 0;
+    let totalExpense = 0;
+    let needTotal = 0;
+    let wantTotal = 0;
+    let weeklySpent = 0;
+
+    state.transactions.forEach(t => {
+      if (t.type === 'income') {
+        totalIncome += t.amount;
+      } else {
+        totalExpense += t.amount;
+        if (t.nature === 'need') needTotal += t.amount;
+        if (t.nature === 'want') wantTotal += t.amount;
+        if (isDateInCurrentWeek(t.date)) {
+          weeklySpent += t.amount;
+        }
+      }
+    });
+
+    const balance = Math.max(0, totalIncome - totalExpense - state.jarSaved);
+    const weeklyRemain = state.weeklyLimit - weeklySpent;
+    const weeklyPct = state.weeklyLimit > 0 ? Math.round((weeklySpent / state.weeklyLimit) * 100) : 0;
+
+    // Weekly UI
+    document.getElementById('weeklyLimitDisplay').textContent = `$${state.weeklyLimit}`;
+    document.getElementById('weeklySpentDisplay').textContent = `$${weeklySpent}`;
+    document.getElementById('weeklyRemainDisplay').textContent =
+      weeklyRemain >= 0 ? `$${weeklyRemain}` : `超支 $${Math.abs(weeklyRemain)}`;
+    document.getElementById('weeklyPercentText').textContent = `${weeklyPct}%`;
+
+    const bar = document.getElementById('weeklyProgressBar');
+    const banner = document.getElementById('weeklyAlertBanner');
+    const alertText = document.getElementById('weeklyAlertText');
+    const speech = document.getElementById('mascotSpeech');
+
+    bar.style.width = `${Math.min(100, weeklyPct)}%`;
+    banner.className = 'alert-banner';
+
+    if (weeklyPct > 100) {
+      bar.style.backgroundColor = 'var(--danger-red)';
+      banner.classList.add('alert-danger');
+      alertText.textContent = `珊瑚紅超支提醒：本週花費已超過預算上限 $${Math.abs(weeklyRemain)}，先暫停「想要」消費吧！`;
+      speech.textContent = `哎呀！本週已經超過預算上限 $${Math.abs(weeklyRemain)} 囉！這幾天我們先忍住「想要」的東西，一起守住荷包吧！`;
+    } else if (weeklyPct >= 80) {
+      bar.style.backgroundColor = 'var(--warn-amber)';
+      banner.classList.add('alert-warn');
+      alertText.textContent = `橘黃提醒燈：本週已使用 ${weeklyPct}% 預算，只剩下 $${weeklyRemain} 可以花用囉！`;
+      speech.textContent = `注意注意！這週零用錢已經用掉 ${weeklyPct}% 囉，剩下的 $${weeklyRemain} 要優先留給「需要」的東西喔！`;
+    } else {
+      bar.style.backgroundColor = 'var(--safe-green)';
+      banner.classList.add('alert-safe');
+      alertText.textContent = `安全綠燈區：本週已使用 ${weeklyPct}%，還有 $${weeklyRemain} 額度，控制得很棒！`;
+      if (state.jarSaved >= state.jarTarget && state.jarTarget > 0) {
+        speech.textContent = `太厲害了！存錢罐目標「${state.jarGoalName}」已經 100% 達標，而且每週預算也維持在綠燈區！`;
+      } else {
+        speech.textContent = `太棒了！本週花費還在綠燈安全區，剩下 $${weeklyRemain} 額度，繼續當個聰明的小理財家！`;
+      }
+    }
+
+    // Balance & Need/Want
+    document.getElementById('balanceDisplay').textContent = `$${balance}`;
+    document.getElementById('incomeDisplay').textContent = `$${totalIncome}`;
+    document.getElementById('expenseDisplay').textContent = `$${totalExpense}`;
+
+    const nwSum = needTotal + wantTotal;
+    const needPct = nwSum > 0 ? Math.round((needTotal / nwSum) * 100) : 0;
+    const wantPct = nwSum > 0 ? 100 - needPct : 0;
+    document.getElementById('needBar').style.width = nwSum > 0 ? `${needPct}%` : '50%';
+    document.getElementById('wantBar').style.width = nwSum > 0 ? `${wantPct}%` : '50%';
+    document.getElementById('needPercent').textContent = `${needPct}%`;
+    document.getElementById('wantPercent').textContent = `${wantPct}%`;
+
+    // Savings Jar
+    document.getElementById('jarGoalNameDisplay').textContent = state.jarGoalName;
+    document.getElementById('jarSavedDisplay').textContent = `$${state.jarSaved}`;
+    document.getElementById('jarTargetDisplay').textContent = `$${state.jarTarget}`;
+    const jarPct = state.jarTarget > 0 ? Math.min(100, Math.round((state.jarSaved / state.jarTarget) * 100)) : 0;
+    document.getElementById('jarProgressBar').style.width = `${jarPct}%`;
+    document.getElementById('jarPercentDisplay').textContent = `${jarPct}%`;
+
+    renderLedger();
+  }
+
+  function renderLedger() {
+    const listEl = document.getElementById('ledgerList');
+    const filtered = state.transactions.filter(t => {
+      if (currentFilter === 'all') return true;
+      if (currentFilter === 'week_expense') return t.type === 'expense' && isDateInCurrentWeek(t.date);
+      if (currentFilter === 'income') return t.type === 'income';
+      if (currentFilter === 'need') return t.type === 'expense' && t.nature === 'need';
+      if (currentFilter === 'want') return t.type === 'expense' && t.nature === 'want';
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">目前這個分類還沒有紀錄，試著記一筆或載入範例看看吧！</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(t => {
+      let badgeClass = 'tag-income';
+      let badgeText = '收入';
+      if (t.type === 'expense') {
+        badgeClass = t.nature === 'need' ? 'tag-need' : 'tag-want';
+        badgeText = t.nature === 'need' ? '需要' : '想要';
+      }
+      const sign = t.type === 'income' ? '+' : '-';
+      const amtClass = t.type === 'income' ? 'amount-pos' : 'amount-neg';
+
+      return `
+        <div class="ledger-item">
+          <div class="ledger-left">
+            <span class="tag-badge ${badgeClass}">${badgeText}</span>
+            <div>
+              <div style="font-weight:700;">${escapeHtml(t.note)}</div>
+              <div class="ledger-meta">${t.date} ・ ${escapeHtml(t.category)}</div>
+            </div>
+          </div>
+          <div class="ledger-right">
+            <span class="${amtClass}">${sign}$${t.amount}</span>
+            <button class="btn-del" onclick="deleteTransaction(${t.id})" title="刪除">刪除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  loadState();
+</script>
+</body>
+</html>
