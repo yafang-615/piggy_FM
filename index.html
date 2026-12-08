@@ -693,44 +693,49 @@
   .skill-status { font-weight: 700; margin-top: 6px; }
   .game-section { display: grid; gap: 14px; }
   .game-intro { color: var(--primary-brown); font-size: .9rem; }
-  .game-status-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-  .game-board {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    width: min(100%, 560px);
-    aspect-ratio: 3 / 2;
+  .runner-scoreboard { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .runner-scene {
+    position: relative;
+    height: 300px;
     overflow: hidden;
-    border: 2px solid var(--border-brown);
-    border-radius: 14px;
-    background: #F7F1E8;
-    touch-action: manipulation;
+    isolation: isolate;
+    border: 2px solid #9CC88D;
+    border-radius: 20px;
+    outline: none;
+    background: linear-gradient(180deg, #A9DFF4 0%, #D6F1F4 61%, #DDF0B1 61%, #A8D28F 100%);
   }
-  .game-cell {
-    display: grid;
-    place-items: center;
-    min-width: 0;
-    border: 1px solid rgba(140, 98, 57, .08);
-    font-size: clamp(14px, 3.5vw, 30px);
-    line-height: 1;
-  }
-  .game-cell:nth-child(even) { background: rgba(255, 253, 249, .52); }
-  .game-cell.is-pig { background: #FCE8E2; }
-  .game-character { position: relative; display: inline-block; }
-  .game-costume-marker { position: absolute; top: -.6em; right: -.5em; font-size: .58em; }
-  .game-status { min-height: 1.5em; color: var(--primary-brown); font-weight: 700; }
-  .game-controls { display: grid; grid-template-columns: repeat(3, 44px); gap: 5px; width: max-content; }
-  .game-controls button { justify-content: center; min-height: 40px; padding: 6px; }
-  .game-controls button:first-child { grid-column: 2; }
-  .game-controls button:nth-child(2) { grid-column: 1; grid-row: 2; }
-  .game-controls button:nth-child(3) { grid-column: 2; grid-row: 2; }
-  .game-controls button:nth-child(4) { grid-column: 3; grid-row: 2; }
+  .runner-scene:focus-visible { box-shadow: 0 0 0 3px rgba(140, 98, 57, .24); }
+  .runner-sun { position: absolute; top: 28px; right: 12%; width: 58px; height: 58px; border-radius: 50%; background: #FFE99A; box-shadow: 0 0 0 10px rgba(255, 233, 154, .22); }
+  .runner-cloud { position: absolute; width: 62px; height: 18px; border-radius: 20px; background: #FFFDF9; box-shadow: 13px -10px 0 0 #FFFDF9, 29px -3px 0 2px #FFFDF9; opacity: .9; animation: runner-cloud-drift 18s linear infinite; }
+  .runner-cloud-one { top: 66px; left: 16%; }
+  .runner-cloud-two { top: 112px; left: 62%; transform: scale(.75); animation-duration: 24s; animation-delay: -9s; }
+  .runner-hill { position: absolute; bottom: 40px; left: -8%; width: 116%; height: 108px; clip-path: polygon(0 75%, 12% 32%, 25% 68%, 39% 20%, 55% 65%, 71% 28%, 86% 70%, 100% 34%, 100% 100%, 0 100%); }
+  .runner-hill-back { bottom: 53px; background: #B5D9A5; opacity: .9; transform: translateX(6%); }
+  .runner-hill-front { background: #94C584; clip-path: polygon(0 76%, 15% 34%, 30% 73%, 48% 26%, 67% 72%, 82% 30%, 100% 70%, 100% 100%, 0 100%); }
+  .runner-ground { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; height: 46px; border-top: 5px solid #6FAD67; background: repeating-linear-gradient(105deg, #C99C67 0 24px, #D8AC77 24px 48px); }
+  .runner-ground::after { position: absolute; top: 17px; left: 0; width: 100%; height: 4px; background: repeating-linear-gradient(90deg, rgba(255, 246, 208, .8) 0 22px, transparent 22px 48px); content: ""; animation: runner-track-shift .7s linear infinite; }
+  .runner-pig { position: absolute; z-index: 4; bottom: 46px; left: clamp(44px, 12%, 92px); width: 54px; height: 52px; text-align: center; font-size: 45px; line-height: 1; filter: drop-shadow(0 3px 1px rgba(70, 64, 42, .16)); }
+  .runner-costume { position: absolute; z-index: 1; top: -9px; right: -5px; font-size: 23px; }
+  .runner-objects { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+  .runner-object { position: absolute; display: grid; place-items: center; line-height: 1; }
+  .runner-coin { width: 28px; height: 30px; font-size: 26px; filter: drop-shadow(0 2px 2px rgba(98, 76, 29, .22)); animation: runner-coin-bob .6s ease-in-out infinite alternate; }
+  .runner-obstacle { width: 42px; height: 46px; font-size: 38px; }
+  .runner-overlay { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; padding: 24px; color: var(--dark-brown); text-align: center; font-size: 1.15rem; font-weight: 700; background: rgba(255, 253, 249, .62); backdrop-filter: blur(2px); }
+  .runner-overlay[hidden] { display: none; }
+  .runner-status { min-height: 1.5em; color: var(--primary-brown); font-weight: 700; }
+  .runner-controls { display: flex; align-items: center; gap: 10px; }
+  .runner-jump { min-width: 120px; justify-content: center; }
   .outfit-shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
   .outfit-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; background: var(--bg-main); border: 1px solid var(--border-brown); border-radius: 12px; }
   .outfit-item-name { color: var(--primary-brown); font-weight: 700; }
+  @keyframes runner-cloud-drift { from { margin-left: 0; } to { margin-left: 30px; } }
+  @keyframes runner-track-shift { from { transform: translateX(0); } to { transform: translateX(-48px); } }
+  @keyframes runner-coin-bob { from { transform: translateY(2px); } to { transform: translateY(-4px); } }
   @media (max-width: 720px) {
     .skill-grid { grid-template-columns: 1fr; }
     .skill-row { grid-template-columns: 1fr 100px; }
-    .game-board { width: 100%; }
+    .runner-scene { height: 245px; }
+    .runner-sun { width: 44px; height: 44px; }
   }
 
 </style>
@@ -1010,23 +1015,35 @@
   </section>
 
   <section class="card game-section" aria-labelledby="miniGameTitle">
-    <div class="card-title" id="miniGameTitle">🐷 皮皮豬吃金幣</div>
-    <p class="game-intro">按方向鍵或 WASD 移動小豬吃金幣。每吃到一枚，就獲得 1 枚遊戲幣；累積遊戲幣可以換新服裝，不影響記帳金額。</p>
-    <div class="game-status-row">
+    <div class="card-title" id="miniGameTitle">🐷 皮皮豬金幣大冒險</div>
+    <p class="game-intro">像小恐龍遊戲一樣向前奔跑！按空白鍵或 ↑ 跳躍，躲開障礙、吃到空中的金幣。每枚金幣可換 1 枚遊戲幣，和真實記帳金額分開。</p>
+    <div class="runner-scoreboard">
       <div>遊戲幣：<strong id="gameCoinBalance">0</strong> 枚</div>
-      <button class="btn-primary" type="button" onclick="startMiniGame()">開始／重新開始</button>
+      <div>本局收集：<strong id="runCoinCount">0</strong> 枚</div>
+      <button class="btn-primary" type="button" onclick="startMiniGame()">開始／再玩一次</button>
     </div>
-    <div class="game-board" id="miniGameBoard" role="grid" aria-label="皮皮豬吃金幣遊戲棋盤" tabindex="0"></div>
-    <p class="game-status" id="miniGameStatus" role="status" aria-live="polite">按「開始遊戲」後，用方向鍵或 WASD 移動小豬。</p>
-    <div class="game-controls" aria-label="觸控方向控制">
-      <button class="btn-outline" type="button" onclick="moveMiniPig(0, -1)" aria-label="向上">↑</button>
-      <button class="btn-outline" type="button" onclick="moveMiniPig(-1, 0)" aria-label="向左">←</button>
-      <button class="btn-outline" type="button" onclick="moveMiniPig(0, 1)" aria-label="向下">↓</button>
-      <button class="btn-outline" type="button" onclick="moveMiniPig(1, 0)" aria-label="向右">→</button>
+    <div class="runner-scene" id="runnerScene" role="application" aria-label="皮皮豬金幣跑酷遊戲" tabindex="0">
+      <div class="runner-sun"></div>
+      <div class="runner-cloud runner-cloud-one"></div>
+      <div class="runner-cloud runner-cloud-two"></div>
+      <div class="runner-hill runner-hill-back"></div>
+      <div class="runner-hill runner-hill-front"></div>
+      <div class="runner-ground"></div>
+      <div class="runner-objects" id="runnerObjects"></div>
+      <div class="runner-pig" id="runnerPig" aria-label="皮皮豬">
+        <span class="runner-costume" id="runnerCostume"></span>
+        🐷
+      </div>
+      <div class="runner-overlay" id="runnerOverlay">按「開始／再玩一次」，再按空白鍵或 ↑ 跳躍！</div>
+    </div>
+    <p class="runner-status" id="runnerStatus" role="status" aria-live="polite">空白鍵／↑ 跳躍，避開障礙並收集金幣。</p>
+    <div class="runner-controls">
+      <button class="btn-green runner-jump" id="runnerJumpButton" type="button" onclick="jumpMiniPig()">跳！</button>
+      <span class="skill-muted">手機也可以點「跳！」按鈕。</span>
     </div>
     <div>
       <div class="card-title">服裝小舖</div>
-      <p class="skill-muted" style="margin:6px 0 10px;">買下的服裝會保存在帳號裡；每次收集金幣可獲得 1 枚遊戲幣。</p>
+      <p class="skill-muted" style="margin:6px 0 10px;">買下的服裝會保存在帳號裡；價格分別為 10、20、30 枚遊戲幣。</p>
       <div class="outfit-shop" id="outfitShop"></div>
     </div>
   </section>
@@ -1157,7 +1174,19 @@
     crown: { name: '閃亮皇冠', icon: '👑', cost: 20 },
     space: { name: '太空頭盔', icon: '🪖', cost: 30 }
   };
-  const miniGame = { columns: 12, rows: 8, pigX: 5, pigY: 4, coinX: 8, coinY: 4, active: false };
+  const RUNNER_GROUND_HEIGHT = 46;
+  const runner = {
+    active: false,
+    objects: [],
+    lastTimestamp: 0,
+    speed: 260,
+    spawnTimer: 0,
+    jumpHeight: 0,
+    jumpVelocity: 0,
+    elapsed: 0,
+    runCoins: 0,
+    frameId: null
+  };
 
   let state = createDefaultState();
   let cloudUser = null;
@@ -1223,7 +1252,8 @@
   }
 
   function normalizeGameState() {
-    state.gameCoins = Math.max(0, Math.floor(Number(state.gameCoins) || 0));
+    const gameCoins = Number(state.gameCoins);
+    state.gameCoins = Number.isFinite(gameCoins) ? Math.max(0, Math.floor(gameCoins)) : 0;
     const savedOutfits = Array.isArray(state.unlockedOutfits) ? state.unlockedOutfits : [];
     state.unlockedOutfits = [...new Set(['classic', ...savedOutfits.filter(id => GAME_OUTFITS[id])])];
     state.equippedOutfit = state.unlockedOutfits.includes(state.equippedOutfit)
@@ -1624,7 +1654,13 @@
     if (!confirm('確定要清空所有記帳、存錢罐與小遊戲進度，重新開始嗎？')) return;
     state = createDefaultState();
     state.jarSaved = 0;
-    miniGame.active = false;
+    runner.active = false;
+    if (runner.frameId !== null) cancelAnimationFrame(runner.frameId);
+    runner.frameId = null;
+    runner.objects.forEach(object => object.element.remove());
+    runner.objects = [];
+    document.getElementById('runnerOverlay').textContent = '按「開始／再玩一次」，再按空白鍵或 ↑ 跳躍！';
+    document.getElementById('runnerOverlay').hidden = false;
     saveState();
     renderAll();
   }
@@ -1919,24 +1955,11 @@
   }
 
   function renderMiniGame() {
-    const board = document.getElementById('miniGameBoard');
-    if (!board) return;
     const outfit = GAME_OUTFITS[state.equippedOutfit] || GAME_OUTFITS.classic;
-    const cells = [];
-
-    for (let y = 0; y < miniGame.rows; y += 1) {
-      for (let x = 0; x < miniGame.columns; x += 1) {
-        const isPig = x === miniGame.pigX && y === miniGame.pigY;
-        const hasCoin = x === miniGame.coinX && y === miniGame.coinY;
-        const content = isPig
-          ? `<span class="game-character"><span class="game-costume-marker">${escapeHtml(outfit.icon)}</span>🐷</span>`
-          : hasCoin ? '🪙' : '';
-        cells.push(`<div class="game-cell${isPig ? ' is-pig' : ''}" role="gridcell">${content}</div>`);
-      }
-    }
-
-    board.innerHTML = cells.join('');
+    document.getElementById('runnerCostume').textContent = outfit.icon;
+    document.getElementById('runnerPig').style.bottom = `${RUNNER_GROUND_HEIGHT + runner.jumpHeight}px`;
     document.getElementById('gameCoinBalance').textContent = state.gameCoins;
+    document.getElementById('runCoinCount').textContent = runner.runCoins;
     renderOutfitShop();
   }
 
@@ -1953,74 +1976,129 @@
     }).join('');
   }
 
-  function placeGameCoin() {
-    do {
-      miniGame.coinX = Math.floor(Math.random() * miniGame.columns);
-      miniGame.coinY = Math.floor(Math.random() * miniGame.rows);
-    } while (miniGame.coinX === miniGame.pigX && miniGame.coinY === miniGame.pigY);
+  function addRunnerObject(type, left, bottom, icon) {
+    const element = document.createElement('span');
+    element.className = `runner-object runner-${type}`;
+    element.textContent = icon;
+    element.setAttribute('aria-hidden', 'true');
+    element.style.left = `${left}px`;
+    element.style.bottom = `${bottom}px`;
+    document.getElementById('runnerObjects').appendChild(element);
+    runner.objects.push({ type, left, bottom, element });
+  }
+
+  function spawnRunnerPattern() {
+    const sceneWidth = document.getElementById('runnerScene').clientWidth;
+    if (Math.random() < 0.42) {
+      const obstacles = ['🌵', '🍄', '🪨'];
+      const icon = obstacles[Math.floor(Math.random() * obstacles.length)];
+      addRunnerObject('obstacle', sceneWidth + 32, RUNNER_GROUND_HEIGHT, icon);
+      return;
+    }
+
+    const coinBottom = RUNNER_GROUND_HEIGHT + 75 + Math.floor(Math.random() * 38);
+    for (let index = 0; index < 3; index += 1) {
+      addRunnerObject('coin', sceneWidth + 28 + index * 34, coinBottom, '🪙');
+    }
   }
 
   function startMiniGame() {
-    miniGame.pigX = Math.floor(miniGame.columns / 2);
-    miniGame.pigY = Math.floor(miniGame.rows / 2);
-    miniGame.active = true;
-    placeGameCoin();
-    document.getElementById('miniGameStatus').textContent = '出發！用方向鍵或 WASD 吃金幣。';
-    document.getElementById('miniGameBoard').focus();
+    if (runner.frameId !== null) cancelAnimationFrame(runner.frameId);
+    runner.objects.forEach(object => object.element.remove());
+    runner.objects = [];
+    runner.active = true;
+    runner.lastTimestamp = 0;
+    runner.speed = 260;
+    runner.spawnTimer = 0.65;
+    runner.jumpHeight = 0;
+    runner.jumpVelocity = 0;
+    runner.elapsed = 0;
+    runner.runCoins = 0;
+    document.getElementById('runnerObjects').replaceChildren();
+    document.getElementById('runnerOverlay').hidden = true;
+    document.getElementById('runnerStatus').textContent = '跑起來！按空白鍵或 ↑ 跳躍，避開障礙並收集金幣。';
+    document.getElementById('runnerScene').focus();
     renderMiniGame();
+    runner.frameId = requestAnimationFrame(animateMiniGame);
   }
 
-  function moveMiniPig(dx, dy) {
-    if (!miniGame.active) return;
-    const nextX = miniGame.pigX + dx;
-    const nextY = miniGame.pigY + dy;
-    if (nextX < 0 || nextX >= miniGame.columns || nextY < 0 || nextY >= miniGame.rows) return;
+  function jumpMiniPig() {
+    if (!runner.active || runner.jumpHeight > 0) return;
+    runner.jumpVelocity = 610;
+  }
 
-    miniGame.pigX = nextX;
-    miniGame.pigY = nextY;
-    if (miniGame.pigX === miniGame.coinX && miniGame.pigY === miniGame.coinY) {
-      state.gameCoins += 1;
-      placeGameCoin();
-      document.getElementById('miniGameStatus').textContent = '吃到金幣了！獲得 1 枚遊戲幣。';
-      saveState();
+  function finishMiniGame() {
+    runner.active = false;
+    runner.frameId = null;
+    document.getElementById('runnerOverlay').textContent =
+      `碰到障礙物了！本局收集 ${runner.runCoins} 枚金幣。按「再玩一次」挑戰新紀錄吧！`;
+    document.getElementById('runnerOverlay').hidden = false;
+    document.getElementById('runnerStatus').textContent = '遊戲結束，已收集的遊戲幣已保存。';
+  }
+
+  function animateMiniGame(timestamp) {
+    if (!runner.active) return;
+    const delta = runner.lastTimestamp ? Math.min((timestamp - runner.lastTimestamp) / 1000, 0.05) : 0;
+    runner.lastTimestamp = timestamp;
+    runner.elapsed += delta;
+    runner.speed = Math.min(440, 260 + runner.elapsed * 8);
+    runner.spawnTimer -= delta;
+    if (runner.spawnTimer <= 0) {
+      spawnRunnerPattern();
+      runner.spawnTimer = 1.2 + Math.random() * 0.45 - Math.min(0.25, runner.elapsed * 0.002);
     }
-    renderMiniGame();
-  }
 
-  function buyGameOutfit(id) {
-    const outfit = GAME_OUTFITS[id];
-    if (!outfit || state.unlockedOutfits.includes(id)) return;
-    if (state.gameCoins < outfit.cost) return;
-    state.gameCoins -= outfit.cost;
-    state.unlockedOutfits.push(id);
-    state.equippedOutfit = id;
-    document.getElementById('miniGameStatus').textContent = `換上了「${outfit.name}」！`;
-    saveState();
-    renderMiniGame();
-  }
+    if (runner.jumpHeight > 0 || runner.jumpVelocity > 0) {
+      runner.jumpVelocity -= 1500 * delta;
+      runner.jumpHeight = Math.max(0, runner.jumpHeight + runner.jumpVelocity * delta);
+      if (runner.jumpHeight === 0) runner.jumpVelocity = 0;
+    }
 
-  function equipGameOutfit(id) {
-    if (!state.unlockedOutfits.includes(id) || !GAME_OUTFITS[id]) return;
-    state.equippedOutfit = id;
-    saveState();
-    renderMiniGame();
+    const pig = document.getElementById('runnerPig');
+    const pigLeft = pig.offsetLeft + 5;
+    const pigRight = pigLeft + 42;
+    const pigBottom = RUNNER_GROUND_HEIGHT + runner.jumpHeight;
+    const pigTop = pigBottom + 44;
+    for (let index = runner.objects.length - 1; index >= 0; index -= 1) {
+      const object = runner.objects[index];
+      object.left -= runner.speed * delta;
+      object.element.style.left = `${object.left}px`;
+
+      const objectWidth = object.type === 'coin' ? 28 : 38;
+      const objectHeight = object.type === 'coin' ? 30 : 40;
+      const overlapsX = object.left < pigRight && object.left + objectWidth > pigLeft;
+      const overlapsY = pigBottom < object.bottom + objectHeight && pigTop > object.bottom;
+      if (overlapsX && overlapsY && object.type === 'obstacle') {
+        finishMiniGame();
+        return;
+      }
+      if (overlapsX && overlapsY && object.type === 'coin') {
+        state.gameCoins += 1;
+        runner.runCoins += 1;
+        object.element.remove();
+        runner.objects.splice(index, 1);
+        document.getElementById('runnerStatus').textContent = '吃到金幣了！繼續向前衝！';
+        saveState();
+      } else if (object.left < -45) {
+        object.element.remove();
+        runner.objects.splice(index, 1);
+      }
+    }
+
+    pig.style.bottom = `${RUNNER_GROUND_HEIGHT + runner.jumpHeight}px`;
+    document.getElementById('gameCoinBalance').textContent = state.gameCoins;
+    document.getElementById('runCoinCount').textContent = runner.runCoins;
+    runner.frameId = requestAnimationFrame(animateMiniGame);
   }
 
   document.addEventListener('keydown', event => {
-    if (!miniGame.active) return;
+    if (!runner.active) return;
     const target = event.target;
     if (target && (target.isContentEditable || /INPUT|TEXTAREA|SELECT|BUTTON/.test(target.tagName))) return;
 
-    const key = event.key.toLowerCase();
-    const moves = {
-      arrowup: [0, -1], w: [0, -1],
-      arrowdown: [0, 1], s: [0, 1],
-      arrowleft: [-1, 0], a: [-1, 0],
-      arrowright: [1, 0], d: [1, 0]
-    };
-    if (!moves[key]) return;
+    if (![' ', 'arrowup', 'w'].includes(event.key.toLowerCase())) return;
     event.preventDefault();
-    moveMiniPig(moves[key][0], moves[key][1]);
+    jumpMiniPig();
   });
 
   function renderLedger() {
