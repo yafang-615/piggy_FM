@@ -691,9 +691,46 @@
   .skill-progress { height: 12px; background: var(--light-brown); border-radius: 10px; overflow: hidden; margin: 8px 0; }
   .skill-progress > div { height: 100%; background: var(--safe-green); transition: width .25s; }
   .skill-status { font-weight: 700; margin-top: 6px; }
+  .game-section { display: grid; gap: 14px; }
+  .game-intro { color: var(--primary-brown); font-size: .9rem; }
+  .game-status-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .game-board {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    width: min(100%, 560px);
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border: 2px solid var(--border-brown);
+    border-radius: 14px;
+    background: #F7F1E8;
+    touch-action: manipulation;
+  }
+  .game-cell {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    border: 1px solid rgba(140, 98, 57, .08);
+    font-size: clamp(14px, 3.5vw, 30px);
+    line-height: 1;
+  }
+  .game-cell:nth-child(even) { background: rgba(255, 253, 249, .52); }
+  .game-cell.is-pig { background: #FCE8E2; }
+  .game-character { position: relative; display: inline-block; }
+  .game-costume-marker { position: absolute; top: -.6em; right: -.5em; font-size: .58em; }
+  .game-status { min-height: 1.5em; color: var(--primary-brown); font-weight: 700; }
+  .game-controls { display: grid; grid-template-columns: repeat(3, 44px); gap: 5px; width: max-content; }
+  .game-controls button { justify-content: center; min-height: 40px; padding: 6px; }
+  .game-controls button:first-child { grid-column: 2; }
+  .game-controls button:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .game-controls button:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .game-controls button:nth-child(4) { grid-column: 3; grid-row: 2; }
+  .outfit-shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .outfit-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; background: var(--bg-main); border: 1px solid var(--border-brown); border-radius: 12px; }
+  .outfit-item-name { color: var(--primary-brown); font-weight: 700; }
   @media (max-width: 720px) {
     .skill-grid { grid-template-columns: 1fr; }
     .skill-row { grid-template-columns: 1fr 100px; }
+    .game-board { width: 100%; }
   }
 
 </style>
@@ -972,6 +1009,28 @@
     </div>
   </section>
 
+  <section class="card game-section" aria-labelledby="miniGameTitle">
+    <div class="card-title" id="miniGameTitle">🐷 皮皮豬吃金幣</div>
+    <p class="game-intro">按方向鍵或 WASD 移動小豬吃金幣。每吃到一枚，就獲得 1 枚遊戲幣；累積遊戲幣可以換新服裝，不影響記帳金額。</p>
+    <div class="game-status-row">
+      <div>遊戲幣：<strong id="gameCoinBalance">0</strong> 枚</div>
+      <button class="btn-primary" type="button" onclick="startMiniGame()">開始／重新開始</button>
+    </div>
+    <div class="game-board" id="miniGameBoard" role="grid" aria-label="皮皮豬吃金幣遊戲棋盤" tabindex="0"></div>
+    <p class="game-status" id="miniGameStatus" role="status" aria-live="polite">按「開始遊戲」後，用方向鍵或 WASD 移動小豬。</p>
+    <div class="game-controls" aria-label="觸控方向控制">
+      <button class="btn-outline" type="button" onclick="moveMiniPig(0, -1)" aria-label="向上">↑</button>
+      <button class="btn-outline" type="button" onclick="moveMiniPig(-1, 0)" aria-label="向左">←</button>
+      <button class="btn-outline" type="button" onclick="moveMiniPig(0, 1)" aria-label="向下">↓</button>
+      <button class="btn-outline" type="button" onclick="moveMiniPig(1, 0)" aria-label="向右">→</button>
+    </div>
+    <div>
+      <div class="card-title">服裝小舖</div>
+      <p class="skill-muted" style="margin:6px 0 10px;">買下的服裝會保存在帳號裡；每次收集金幣可獲得 1 枚遊戲幣。</p>
+      <div class="outfit-shop" id="outfitShop"></div>
+    </div>
+  </section>
+
   <!-- Quick Entry Form -->
   <section class="card">
     <div class="card-title">
@@ -1085,9 +1144,20 @@
       monthlyPlanIncome: 30000,
       allocationIncome: 30000,
       allocation: { housing: 8000, food: 6000, transport: 2000, wants: 3000, savings: 11000 },
-      goalDeadline: ''
+      goalDeadline: '',
+      gameCoins: 0,
+      unlockedOutfits: ['classic'],
+      equippedOutfit: 'classic'
     };
   }
+
+  const GAME_OUTFITS = {
+    classic: { name: '原本吊帶褲', icon: '', cost: 0 },
+    cap: { name: '運動帽', icon: '🧢', cost: 10 },
+    crown: { name: '閃亮皇冠', icon: '👑', cost: 20 },
+    space: { name: '太空頭盔', icon: '🪖', cost: 30 }
+  };
+  const miniGame = { columns: 12, rows: 8, pigX: 5, pigY: 4, coinX: 8, coinY: 4, active: false };
 
   let state = createDefaultState();
   let cloudUser = null;
@@ -1142,6 +1212,7 @@
         console.error(e);
       }
     }
+    normalizeGameState();
     document.getElementById('dateInput').value = getTodayStr();
     const monthlyInput = document.getElementById('monthlyIncomeInput');
     const allocationInput = document.getElementById('allocationIncomeInput');
@@ -1149,6 +1220,15 @@
     if (allocationInput) allocationInput.value = state.allocationIncome ?? 30000;
     if (!state.allocation) state.allocation = { housing: 8000, food: 6000, transport: 2000, wants: 3000, savings: 11000 };
     renderAll();
+  }
+
+  function normalizeGameState() {
+    state.gameCoins = Math.max(0, Math.floor(Number(state.gameCoins) || 0));
+    const savedOutfits = Array.isArray(state.unlockedOutfits) ? state.unlockedOutfits : [];
+    state.unlockedOutfits = [...new Set(['classic', ...savedOutfits.filter(id => GAME_OUTFITS[id])])];
+    state.equippedOutfit = state.unlockedOutfits.includes(state.equippedOutfit)
+      ? state.equippedOutfit
+      : 'classic';
   }
 
   function saveState() {
@@ -1269,6 +1349,7 @@
         ),
         allocation: cloudState.allocation || localState.allocation || createDefaultState().allocation
       };
+      normalizeGameState();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       const localTransactionsAdded = state.transactions.length > cloudTransactions.length;
       if (localTransactionsAdded) {
@@ -1515,6 +1596,10 @@
   function loadSampleData() {
     const today = getTodayStr();
     state = {
+      ...createDefaultState(),
+      gameCoins: state.gameCoins,
+      unlockedOutfits: state.unlockedOutfits,
+      equippedOutfit: state.equippedOutfit,
       weeklyLimit: 300,
       jarGoalName: '繪圖水彩組',
       jarTarget: 500,
@@ -1530,23 +1615,16 @@
         { id: 104, type: 'expense', amount: 55, nature: 'want', category: '玩具扭蛋', date: today, note: '可愛貼紙包' }
       ]
     };
+    normalizeGameState();
     saveState();
     renderAll();
   }
 
   function resetAllData() {
-    if (!confirm('確定要清空所有記帳與存錢罐紀錄，重新開始嗎？')) return;
-    state = {
-      weeklyLimit: 300,
-      jarGoalName: '繪圖水彩組',
-      jarTarget: 500,
-      jarSaved: 0,
-      transactions: [],
-      monthlyPlanIncome: 30000,
-      allocationIncome: 30000,
-      allocation: { housing: 8000, food: 6000, transport: 2000, wants: 3000, savings: 11000 },
-      goalDeadline: ''
-    };
+    if (!confirm('確定要清空所有記帳、存錢罐與小遊戲進度，重新開始嗎？')) return;
+    state = createDefaultState();
+    state.jarSaved = 0;
+    miniGame.active = false;
     saveState();
     renderAll();
   }
@@ -1837,7 +1915,113 @@
     renderGoalPlanner();
     renderAllocation();
     renderLearningAdvice();
+    renderMiniGame();
   }
+
+  function renderMiniGame() {
+    const board = document.getElementById('miniGameBoard');
+    if (!board) return;
+    const outfit = GAME_OUTFITS[state.equippedOutfit] || GAME_OUTFITS.classic;
+    const cells = [];
+
+    for (let y = 0; y < miniGame.rows; y += 1) {
+      for (let x = 0; x < miniGame.columns; x += 1) {
+        const isPig = x === miniGame.pigX && y === miniGame.pigY;
+        const hasCoin = x === miniGame.coinX && y === miniGame.coinY;
+        const content = isPig
+          ? `<span class="game-character"><span class="game-costume-marker">${escapeHtml(outfit.icon)}</span>🐷</span>`
+          : hasCoin ? '🪙' : '';
+        cells.push(`<div class="game-cell${isPig ? ' is-pig' : ''}" role="gridcell">${content}</div>`);
+      }
+    }
+
+    board.innerHTML = cells.join('');
+    document.getElementById('gameCoinBalance').textContent = state.gameCoins;
+    renderOutfitShop();
+  }
+
+  function renderOutfitShop() {
+    const shop = document.getElementById('outfitShop');
+    if (!shop) return;
+    shop.innerHTML = Object.entries(GAME_OUTFITS).filter(([id]) => id !== 'classic').map(([id, outfit]) => {
+      const unlocked = state.unlockedOutfits.includes(id);
+      const equipped = state.equippedOutfit === id;
+      const action = unlocked
+        ? `<button class="btn-outline" type="button" onclick="equipGameOutfit('${id}')" ${equipped ? 'disabled' : ''}>${equipped ? '穿著中' : '穿上'}</button>`
+        : `<button class="btn-primary" type="button" onclick="buyGameOutfit('${id}')" ${state.gameCoins < outfit.cost ? 'disabled' : ''}>${outfit.cost} 枚遊戲幣</button>`;
+      return `<div class="outfit-item"><span><span class="outfit-item-name">${outfit.icon} ${outfit.name}</span><br><span class="skill-muted">${unlocked ? '已解鎖' : `價格：${outfit.cost} 枚`}</span></span>${action}</div>`;
+    }).join('');
+  }
+
+  function placeGameCoin() {
+    do {
+      miniGame.coinX = Math.floor(Math.random() * miniGame.columns);
+      miniGame.coinY = Math.floor(Math.random() * miniGame.rows);
+    } while (miniGame.coinX === miniGame.pigX && miniGame.coinY === miniGame.pigY);
+  }
+
+  function startMiniGame() {
+    miniGame.pigX = Math.floor(miniGame.columns / 2);
+    miniGame.pigY = Math.floor(miniGame.rows / 2);
+    miniGame.active = true;
+    placeGameCoin();
+    document.getElementById('miniGameStatus').textContent = '出發！用方向鍵或 WASD 吃金幣。';
+    document.getElementById('miniGameBoard').focus();
+    renderMiniGame();
+  }
+
+  function moveMiniPig(dx, dy) {
+    if (!miniGame.active) return;
+    const nextX = miniGame.pigX + dx;
+    const nextY = miniGame.pigY + dy;
+    if (nextX < 0 || nextX >= miniGame.columns || nextY < 0 || nextY >= miniGame.rows) return;
+
+    miniGame.pigX = nextX;
+    miniGame.pigY = nextY;
+    if (miniGame.pigX === miniGame.coinX && miniGame.pigY === miniGame.coinY) {
+      state.gameCoins += 1;
+      placeGameCoin();
+      document.getElementById('miniGameStatus').textContent = '吃到金幣了！獲得 1 枚遊戲幣。';
+      saveState();
+    }
+    renderMiniGame();
+  }
+
+  function buyGameOutfit(id) {
+    const outfit = GAME_OUTFITS[id];
+    if (!outfit || state.unlockedOutfits.includes(id)) return;
+    if (state.gameCoins < outfit.cost) return;
+    state.gameCoins -= outfit.cost;
+    state.unlockedOutfits.push(id);
+    state.equippedOutfit = id;
+    document.getElementById('miniGameStatus').textContent = `換上了「${outfit.name}」！`;
+    saveState();
+    renderMiniGame();
+  }
+
+  function equipGameOutfit(id) {
+    if (!state.unlockedOutfits.includes(id) || !GAME_OUTFITS[id]) return;
+    state.equippedOutfit = id;
+    saveState();
+    renderMiniGame();
+  }
+
+  document.addEventListener('keydown', event => {
+    if (!miniGame.active) return;
+    const target = event.target;
+    if (target && (target.isContentEditable || /INPUT|TEXTAREA|SELECT|BUTTON/.test(target.tagName))) return;
+
+    const key = event.key.toLowerCase();
+    const moves = {
+      arrowup: [0, -1], w: [0, -1],
+      arrowdown: [0, 1], s: [0, 1],
+      arrowleft: [-1, 0], a: [-1, 0],
+      arrowright: [1, 0], d: [1, 0]
+    };
+    if (!moves[key]) return;
+    event.preventDefault();
+    moveMiniPig(moves[key][0], moves[key][1]);
+  });
 
   function renderLedger() {
     const listEl = document.getElementById('ledgerList');
