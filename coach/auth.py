@@ -7,6 +7,26 @@ class SupabaseAuthUnavailable(Exception):
     pass
 
 
+class SupabaseAuthConfigurationError(SupabaseAuthUnavailable):
+    pass
+
+
+def _is_api_key_rejection(error: HTTPError) -> bool:
+    try:
+        body = json.loads(error.read().decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return False
+    if not isinstance(body, dict):
+        return False
+
+    details = " ".join(
+        value
+        for value in (body.get("message"), body.get("msg"), body.get("error_description"))
+        if isinstance(value, str)
+    ).lower()
+    return "api key" in details or "apikey" in details
+
+
 def verify_supabase_access_token(
     supabase_url: str,
     publishable_key: str,
@@ -28,6 +48,10 @@ def verify_supabase_access_token(
             user = json.loads(response.read().decode("utf-8"))
     except HTTPError as error:
         if error.code in (401, 403):
+            if _is_api_key_rejection(error):
+                raise SupabaseAuthConfigurationError(
+                    "Supabase rejected the configured publishable key"
+                ) from None
             return None
         raise SupabaseAuthUnavailable("Supabase authentication failed") from None
     except (URLError, TimeoutError, OSError, UnicodeDecodeError, json.JSONDecodeError) as error:

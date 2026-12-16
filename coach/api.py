@@ -4,7 +4,7 @@ from typing import Any
 from flask import Blueprint, Response, current_app, jsonify, request
 
 from coach.agents import registered_agents
-from coach.auth import SupabaseAuthUnavailable
+from coach.auth import SupabaseAuthConfigurationError, SupabaseAuthUnavailable
 from coach.gemini import GeminiRequestError, GeminiUnavailableError
 from coach.quota import SupabaseQuotaUnavailable
 
@@ -109,6 +109,12 @@ def chat():
     try:
         user_id = current_app.extensions["supabase_token_verifier"](
             access_token.strip()
+        )
+    except SupabaseAuthConfigurationError:
+        current_app.logger.error("Supabase rejected the configured publishable key")
+        return _error(
+            "AI 教練的 Supabase 伺服器設定有誤，請管理員檢查專案 URL 與 Publishable key。",
+            503,
         )
     except SupabaseAuthUnavailable:
         current_app.logger.warning("Supabase token verification is unavailable")

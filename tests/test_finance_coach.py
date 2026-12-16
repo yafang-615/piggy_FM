@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from app import create_app
 from coach.agents import route_agent
+from coach.auth import SupabaseAuthConfigurationError
 from coach.gemini import GeminiClient
 from coach.guardrail import requires_professional_redirect
 from coach.orchestrator import FinanceCoach
@@ -260,6 +261,31 @@ class FinanceCoachTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 401)
         self.assertEqual(fake_coach.calls, [])
+
+    def test_chat_reports_invalid_supabase_server_key_as_configuration_error(self):
+        def reject_server_key(token):
+            raise SupabaseAuthConfigurationError("invalid server key")
+
+        client = create_app(
+            {
+                "TESTING": True,
+                "GEMINI_API_KEY": "configured",
+                "SUPABASE_URL": "https://example.supabase.co",
+                "SUPABASE_PUBLISHABLE_KEY": "public",
+            },
+            FakeCoach(),
+            token_verifier=reject_server_key,
+            quota_consumer=lambda token: True,
+        ).test_client()
+
+        response = client.post(
+            "/api/coach/chat",
+            json={"message": "請協助我規劃預算"},
+            headers={"Authorization": "Bearer valid"},
+        )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("Supabase 伺服器設定有誤", response.get_json()["error"])
 
     def test_chat_enforces_supabase_account_quota(self):
         fake_coach = FakeCoach()
