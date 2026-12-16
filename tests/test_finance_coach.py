@@ -264,7 +264,7 @@ class FinanceCoachTests(unittest.TestCase):
 
     def test_chat_reports_invalid_supabase_server_key_as_configuration_error(self):
         def reject_server_key(token):
-            raise SupabaseAuthConfigurationError("invalid server key")
+            raise SupabaseAuthConfigurationError("publishable_key_rejected")
 
         client = create_app(
             {
@@ -285,7 +285,10 @@ class FinanceCoachTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 503)
-        self.assertIn("Supabase 伺服器設定有誤", response.get_json()["error"])
+        self.assertIn(
+            "Supabase 拒絕伺服器的 Publishable key",
+            response.get_json()["error"],
+        )
 
     def test_chat_enforces_supabase_account_quota(self):
         fake_coach = FakeCoach()

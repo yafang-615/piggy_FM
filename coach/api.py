@@ -110,10 +110,27 @@ def chat():
         user_id = current_app.extensions["supabase_token_verifier"](
             access_token.strip()
         )
-    except SupabaseAuthConfigurationError:
-        current_app.logger.error("Supabase rejected the configured publishable key")
+    except SupabaseAuthConfigurationError as error:
+        current_app.logger.error(
+            "Supabase authentication configuration failure: %s",
+            error.reason,
+        )
+        diagnostics = {
+            "publishable_key_rejected": (
+                "Supabase 拒絕伺服器的 Publishable key，請確認 Vercel 環境變數使用此專案目前有效的 key。"
+            ),
+            "project_mismatch": (
+                "登入憑證與後端 Supabase 專案不一致，請確認網站和 Vercel 的 SUPABASE_URL 指向同一專案。"
+            ),
+            "unexpired_token_rejected": (
+                "Supabase 拒絕尚未到期的登入憑證，請確認 Vercel Production 部署使用最新的 Supabase 設定。"
+            ),
+        }
         return _error(
-            "AI 教練的 Supabase 伺服器設定有誤，請管理員檢查專案 URL 與 Publishable key。",
+            diagnostics.get(
+                error.reason,
+                "AI 教練的 Supabase 伺服器設定有誤，請管理員檢查專案 URL 與 Publishable key。",
+            ),
             503,
         )
     except SupabaseAuthUnavailable:

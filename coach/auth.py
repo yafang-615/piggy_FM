@@ -11,7 +11,9 @@ class SupabaseAuthUnavailable(Exception):
 
 
 class SupabaseAuthConfigurationError(SupabaseAuthUnavailable):
-    pass
+    def __init__(self, reason: str):
+        self.reason = reason
+        super().__init__(reason)
 
 
 def _read_error_body(error: HTTPError) -> dict[str, object]:
@@ -54,18 +56,14 @@ def _raise_for_configuration_mismatch(
 ) -> None:
     details = _error_details(body)
     if any(marker in details for marker in ("api key", "apikey", "invalid_api_key")):
-        raise SupabaseAuthConfigurationError(
-            "Supabase rejected the configured publishable key"
-        ) from None
+        raise SupabaseAuthConfigurationError("publishable_key_rejected") from None
 
     # These unverified claims are only for diagnostics; Supabase still decides authentication.
     claims = _token_claims(access_token)
     issuer = claims.get("iss")
     expected_issuer = f"{supabase_url.rstrip('/')}/auth/v1"
     if isinstance(issuer, str) and issuer.rstrip("/") != expected_issuer:
-        raise SupabaseAuthConfigurationError(
-            "The Supabase token issuer does not match the configured project"
-        ) from None
+        raise SupabaseAuthConfigurationError("project_mismatch") from None
 
     if "expired" in details or "session_expired" in details:
         return
@@ -77,9 +75,7 @@ def _raise_for_configuration_mismatch(
         and not isinstance(expiration, bool)
         and expiration > time.time()
     ):
-        raise SupabaseAuthConfigurationError(
-            "Supabase rejected a token that is not expired"
-        ) from None
+        raise SupabaseAuthConfigurationError("unexpired_token_rejected") from None
 
 
 def verify_supabase_access_token(

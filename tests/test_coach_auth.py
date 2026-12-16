@@ -29,12 +29,13 @@ class SupabaseAuthTests(unittest.TestCase):
             BytesIO(json.dumps({"message": "Invalid API key"}).encode("utf-8")),
         )
 
-        with self.assertRaises(SupabaseAuthConfigurationError):
+        with self.assertRaises(SupabaseAuthConfigurationError) as context:
             verify_supabase_access_token(
                 "https://example.supabase.co",
                 "publishable-key",
                 "access-token",
             )
+        self.assertEqual(context.exception.reason, "publishable_key_rejected")
 
     @patch("coach.auth.urlopen")
     def test_invalid_access_token_is_still_reported_as_unauthenticated(self, urlopen):
@@ -66,7 +67,7 @@ class SupabaseAuthTests(unittest.TestCase):
             BytesIO(json.dumps({"message": "JWT is invalid"}).encode("utf-8")),
         )
 
-        with self.assertRaises(SupabaseAuthConfigurationError):
+        with self.assertRaises(SupabaseAuthConfigurationError) as context:
             verify_supabase_access_token(
                 "https://example.supabase.co",
                 "publishable-key",
@@ -77,6 +78,7 @@ class SupabaseAuthTests(unittest.TestCase):
                     }
                 ),
             )
+        self.assertEqual(context.exception.reason, "project_mismatch")
 
     @patch("coach.auth.urlopen")
     def test_unexpired_token_rejection_is_not_reported_as_expired(self, urlopen):
@@ -88,7 +90,7 @@ class SupabaseAuthTests(unittest.TestCase):
             BytesIO(json.dumps({"message": "JWT is invalid"}).encode("utf-8")),
         )
 
-        with self.assertRaises(SupabaseAuthConfigurationError):
+        with self.assertRaises(SupabaseAuthConfigurationError) as context:
             verify_supabase_access_token(
                 "https://example.supabase.co",
                 "publishable-key",
@@ -99,3 +101,4 @@ class SupabaseAuthTests(unittest.TestCase):
                     }
                 ),
             )
+        self.assertEqual(context.exception.reason, "unexpired_token_rejected")
