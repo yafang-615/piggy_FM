@@ -405,10 +405,18 @@
   daysSelect.addEventListener('change', () => loadStockData());
   exportButton.addEventListener('click', exportCsv);
   autoRefreshToggle.addEventListener('change', updateAutoRefresh);
-  window.addEventListener('hashchange', () => {
-    if (window.location.hash === '#stocks' && !hasLoaded) loadStockData();
-  });
+  function loadForCurrentRoute() {
+    if (
+      !document.body.classList.contains('login-gate-active') &&
+      window.location.hash === '#stocks' &&
+      !hasLoaded
+    ) {
+      loadStockData();
+    }
+  }
+  window.addEventListener('app:access-granted', loadForCurrentRoute);
+  window.addEventListener('hashchange', loadForCurrentRoute);
 
   updateCustomTickerVisibility();
-  if (window.location.hash === '#stocks') loadStockData();
+  loadForCurrentRoute();
 })();

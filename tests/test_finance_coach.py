@@ -50,6 +50,8 @@ class FinanceCoachTests(unittest.TestCase):
                 self.assertIn(b'data-app-page="' + page + b'"', response.data)
             self.assertIn(b'href="#budget"', response.data)
             self.assertIn(b'href="#stocks"', response.data)
+            self.assertIn(b'<body class="login-gate-active">', response.data)
+            self.assertIn(b'id="continueWithoutLogin"', response.data)
 
     def test_routes_budget_and_savings_questions_to_specialists(self):
         self.assertEqual(route_agent("怎麼規劃每月預算？").name, "budget-planner")

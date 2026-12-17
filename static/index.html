@@ -851,9 +851,70 @@
     }
   }
 
+  body.login-gate-active .container {
+    width: 100%;
+    max-width: 520px;
+    min-height: calc(100vh - 40px);
+    justify-content: center;
+  }
+
+  body.login-gate-active .container > header,
+  body.login-gate-active .container > .site-nav,
+  body.login-gate-active #appMain {
+    display: none;
+  }
+
+  body.login-gate-active .cloud-sync-card {
+    width: 100%;
+    gap: 16px;
+    padding: 28px;
+  }
+
+  body.login-gate-active .cloud-auth-form {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  body.login-gate-active #cloudSyncTitle {
+    justify-content: center;
+    color: var(--dark-brown);
+    font-size: 1.35rem;
+  }
+
+  .login-gate-brand {
+    text-align: center;
+    font-size: 3rem;
+    line-height: 1;
+  }
+
+  .login-gate-intro,
+  .login-gate-privacy {
+    color: var(--primary-brown);
+    text-align: center;
+  }
+
+  .login-gate-continue {
+    width: 100%;
+    justify-content: center;
+  }
+
+  @media (max-width: 560px) {
+    body.login-gate-active {
+      padding: 12px;
+    }
+
+    body.login-gate-active .container {
+      min-height: calc(100vh - 24px);
+    }
+
+    body.login-gate-active .cloud-sync-card {
+      padding: 20px;
+    }
+  }
+
 </style>
 </head>
-<body>
+<body class="login-gate-active">
 <div class="container">
   <!-- Header -->
   <header>
@@ -887,7 +948,11 @@
   </nav>
 
   <section class="card cloud-sync-card" aria-labelledby="cloudSyncTitle">
-    <div class="card-title" id="cloudSyncTitle">帳號登入與雲端資料同步</div>
+    <div class="login-gate-brand" aria-hidden="true">🐷</div>
+    <div class="card-title" id="cloudSyncTitle">歡迎使用小豬理財小管家</div>
+    <p class="login-gate-intro" id="loginGateIntro">
+      登入或建立帳號即可同步收支、預算與儲蓄目標；也可以先不登入，直接體驗網站功能。
+    </p>
     <p>登入後，個人收支、預算與儲蓄目標會同步到你的 Supabase 帳號。首次登入會保留並匯入此瀏覽器裡的既有資料。</p>
     <form class="cloud-auth-form" id="cloudAuthForm" onsubmit="signInToCloud(event)">
       <div>
@@ -908,6 +973,12 @@
       <button class="btn-outline" type="button" onclick="syncCloudNow()">立即同步</button>
       <button class="btn-outline" type="button" onclick="signOutFromCloud()">登出</button>
     </div>
+    <button class="btn-outline login-gate-continue" id="continueWithoutLogin" type="button" onclick="continueWithoutLogin()">
+      先不登入，繼續使用
+    </button>
+    <p class="login-gate-privacy" id="loginGatePrivacy">
+      訪客模式的資料只保存在此瀏覽器；重新整理後會再次詢問登入。雲端同步與 AI 教練仍需登入。
+    </p>
     <p class="cloud-sync-status" id="cloudSyncStatus" role="status" aria-live="polite">正在連線到雲端同步服務…</p>
   </section>
 
@@ -1581,6 +1652,7 @@
 
   let state = createDefaultState();
   let cloudUser = null;
+  let guestAccess = false;
   let cloudStateReady = false;
   let cloudSaveTimer = null;
   let cloudSaveInProgress = false;
@@ -1700,6 +1772,23 @@
     document.getElementById('cloudAccountEmail').textContent = signedIn
       ? `已登入：${user.email || 'Supabase 帳號'}`
       : '';
+  }
+
+  function setStartupGate(active) {
+    document.body.classList.toggle('login-gate-active', active);
+    document.getElementById('cloudSyncTitle').textContent = active
+      ? '歡迎使用小豬理財小管家'
+      : '帳號登入與雲端資料同步';
+    document.getElementById('loginGateIntro').hidden = !active;
+    document.getElementById('loginGatePrivacy').hidden = !active;
+    document.getElementById('continueWithoutLogin').hidden = !active;
+    if (!active) window.dispatchEvent(new Event('app:access-granted'));
+  }
+
+  function continueWithoutLogin() {
+    guestAccess = true;
+    setStartupGate(false);
+    setCloudStatus('已選擇訪客模式；資料只保存在此瀏覽器，重新整理後會再次詢問登入。');
   }
 
   function mergeTransactions(localTransactions, cloudTransactions) {
@@ -1840,10 +1929,17 @@
     if (!session || !session.user) {
       cloudUser = null;
       showCloudAccount(null);
-      setCloudStatus('尚未登入。資料仍會保存在此瀏覽器；登入後即可同步。');
+      setStartupGate(!guestAccess);
+      setCloudStatus(
+        guestAccess
+          ? '以訪客模式使用；資料只保存在此瀏覽器，登入後即可同步。'
+          : '尚未登入。登入後可同步資料，也可以選擇先以訪客模式使用。'
+      );
       return;
     }
 
+    guestAccess = false;
+    setStartupGate(false);
     try {
       await loadCloudState(session.user, generation);
     } catch (error) {
@@ -1858,6 +1954,7 @@
 
   function initializeCloudSync() {
     if (!cloudClient) {
+      setStartupGate(!guestAccess);
       setCloudStatus('雲端同步程式載入失敗；本機記帳仍可使用，請確認網路連線後重新整理。', 'error');
       return;
     }
@@ -1872,6 +1969,7 @@
       if (error) throw error;
       void handleCloudSession(data.session);
     }).catch(error => {
+      setStartupGate(!guestAccess);
       setCloudStatus(`無法連線到雲端服務：${error.message}`, 'error');
     });
   }
