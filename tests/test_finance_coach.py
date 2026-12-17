@@ -46,9 +46,10 @@ class FinanceCoachTests(unittest.TestCase):
 
         with client.get("/") as response:
             self.assertEqual(response.status_code, 200)
-            for page in (b"home", b"budget", b"ledger", b"coach", b"game"):
+            for page in (b"home", b"budget", b"ledger", b"stocks", b"coach", b"game"):
                 self.assertIn(b'data-app-page="' + page + b'"', response.data)
             self.assertIn(b'href="#budget"', response.data)
+            self.assertIn(b'href="#stocks"', response.data)
 
     def test_routes_budget_and_savings_questions_to_specialists(self):
         self.assertEqual(route_agent("怎麼規劃每月預算？").name, "budget-planner")

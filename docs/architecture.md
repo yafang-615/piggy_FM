@@ -4,8 +4,10 @@
 
 ```text
 Browser
-  ├─ static/index.html         原有記帳、預算、儲蓄與遊戲
+  ├─ static/index.html         記帳、預算、儲蓄、遊戲與股票分析頁面
   ├─ static/finance-coach.js   對話 UI、瀏覽器本機紀錄、使用者同意控制
+  ├─ static/stock-analysis.js 台股歷史行情查詢、技術指標與 CSV 匯出
+  ├─ static/stock-analysis.css 股票分析頁面樣式
   └─ Supabase JS               登入、帳號 token 與原有記帳同步
              │ same-origin API + Supabase access token
              ▼

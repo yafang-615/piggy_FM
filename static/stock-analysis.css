@@ -1,0 +1,230 @@
+.stock-analysis-card,
+.stock-chart-card,
+.stock-table-card {
+  display: grid;
+  gap: 12px;
+}
+
+.stock-analysis-note,
+.stock-chart-caption {
+  color: var(--primary-brown);
+  font-size: 0.88rem;
+}
+
+.stock-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.stock-field {
+  display: grid;
+  gap: 5px;
+}
+
+.stock-field[hidden] {
+  display: none;
+}
+
+.stock-field label {
+  color: var(--primary-brown);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.stock-field input,
+.stock-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--border-brown);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--dark-brown);
+  font: inherit;
+}
+
+.stock-field input:focus-visible,
+.stock-field select:focus-visible,
+.stock-auto-refresh input:focus-visible {
+  outline: 3px solid var(--warn-amber);
+  outline-offset: 2px;
+}
+
+.stock-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stock-toolbar-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.stock-auto-refresh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  color: var(--primary-brown);
+  font-size: 0.88rem;
+}
+
+.stock-auto-refresh input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary-brown);
+}
+
+.stock-status {
+  min-height: 1.5em;
+  color: var(--primary-brown);
+  font-size: 0.9rem;
+}
+
+.stock-status[data-state="error"] {
+  color: var(--danger-red);
+}
+
+.stock-status[data-state="success"] {
+  color: var(--safe-green);
+}
+
+.stock-status[data-state="loading"] {
+  color: var(--warn-amber);
+}
+
+.stock-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 10px;
+}
+
+.stock-kpi {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--border-brown);
+  border-radius: 13px;
+  background: var(--bg-main);
+}
+
+.stock-kpi span,
+.stock-kpi small {
+  color: var(--primary-brown);
+  font-size: 0.82rem;
+}
+
+.stock-kpi strong {
+  overflow-wrap: anywhere;
+  color: var(--dark-brown);
+  font-size: 1.08rem;
+}
+
+.stock-kpi strong[data-change="up"] {
+  color: var(--danger-red);
+}
+
+.stock-kpi strong[data-change="down"] {
+  color: var(--safe-green);
+}
+
+.stock-chart-card h3,
+.stock-table-heading h3 {
+  color: var(--primary-brown);
+  font-size: 1.05rem;
+}
+
+.stock-chart {
+  width: 100%;
+  min-width: 0;
+}
+
+.stock-price-chart {
+  min-height: 340px;
+}
+
+.stock-volume-chart {
+  min-height: 190px;
+}
+
+.stock-rsi-chart {
+  min-height: 210px;
+}
+
+.stock-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-brown);
+  border-radius: 12px;
+}
+
+.stock-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  color: var(--dark-brown);
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.stock-table th,
+.stock-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-brown);
+  text-align: right;
+}
+
+.stock-table th {
+  position: sticky;
+  top: 0;
+  background: var(--light-brown);
+  color: var(--primary-brown);
+  font-weight: 700;
+}
+
+.stock-table th:first-child,
+.stock-table td:first-child {
+  text-align: left;
+}
+
+.stock-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.stock-table .stock-up {
+  color: var(--danger-red);
+}
+
+.stock-table .stock-down {
+  color: var(--safe-green);
+}
+
+.stock-table .stock-empty-cell {
+  padding: 20px;
+  color: var(--primary-brown);
+  text-align: center;
+}
+
+.stock-analysis-card .apexcharts-tooltip {
+  color: #3d3024;
+}
+
+@media (max-width: 560px) {
+  .stock-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .stock-toolbar-actions button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .stock-price-chart {
+    min-height: 300px;
+  }
+}

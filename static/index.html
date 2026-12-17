@@ -6,6 +6,7 @@
 <title>小豬理財小管家 — 個人與家庭財務管理</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="/static/finance-coach.css" rel="stylesheet">
+<link href="/static/stock-analysis.css" rel="stylesheet">
 <style>
   :root {
     --bg-main: #FDF8F2;
@@ -880,6 +881,7 @@
     <a href="#home" data-page-link="home">首頁</a>
     <a href="#budget" data-page-link="budget">預算規劃</a>
     <a href="#ledger" data-page-link="ledger">記帳明細</a>
+    <a href="#stocks" data-page-link="stocks">股票分析</a>
     <a href="#coach" data-page-link="coach">AI 教練</a>
     <a href="#game" data-page-link="game">小遊戲</a>
   </nav>
@@ -1085,6 +1087,10 @@
             <strong>記帳明細</strong>
             <span>記錄薪資、固定支出與日常消費。</span>
           </a>
+          <a class="home-shortcut" href="#stocks">
+            <strong>股票技術分析</strong>
+            <span>查看台股歷史 K 線、均線、RSI 與成交量。</span>
+          </a>
           <a class="home-shortcut" href="#coach">
             <strong>AI 理財教練</strong>
             <span>詢問家庭現金流、債務與儲蓄規劃。</span>
@@ -1093,6 +1099,140 @@
             <strong>休閒小遊戲（選用）</strong>
             <span>收集遊戲幣，解鎖不同服裝。</span>
           </a>
+        </div>
+      </section>
+    </div>
+
+    <div class="page-view" data-app-page="stocks" hidden>
+      <div class="page-heading">
+        <h2>股票技術分析</h2>
+        <p>檢視台股歷史日線與常見技術指標；圖表僅供資訊參考，不是買賣建議。</p>
+      </div>
+
+      <section class="card stock-analysis-card" aria-labelledby="stockAnalysisTitle">
+        <div class="card-title" id="stockAnalysisTitle">台股歷史行情儀表板</div>
+        <p class="stock-analysis-note">
+          資料來自 FinMind 公開 API，並非即時報價。自動重新查詢只會再次取得 API 資料，不代表股價即時更新。
+          若 API 無法取得行情，頁面會顯示錯誤，不會以模擬數據取代真實資料。
+        </p>
+
+        <form class="stock-toolbar" id="stockAnalysisForm">
+          <div class="stock-field">
+            <label for="stockTickerSelect">股票代號</label>
+            <select id="stockTickerSelect">
+              <option value="2330" selected>2330 台積電</option>
+              <option value="2454">2454 聯發科</option>
+              <option value="2317">2317 鴻海</option>
+              <option value="0050">0050 元大台灣50</option>
+              <option value="2881">2881 富邦金</option>
+              <option value="CUSTOM">自訂台股代號</option>
+            </select>
+          </div>
+          <div class="stock-field" id="customTickerField" hidden>
+            <label for="customStockTicker">自訂代號（4–6 位數字）</label>
+            <input id="customStockTicker" type="text" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="off" placeholder="例如：2603">
+          </div>
+          <div class="stock-field">
+            <label for="stockDaysSelect">觀察區間</label>
+            <select id="stockDaysSelect">
+              <option value="60">近 60 個交易日</option>
+              <option value="120" selected>近 120 個交易日</option>
+              <option value="250">近 250 個交易日</option>
+            </select>
+          </div>
+          <div class="stock-toolbar-actions">
+            <button class="btn-primary" type="submit" id="stockRefreshButton">查詢歷史行情</button>
+            <button class="btn-outline" type="button" id="stockExportButton" disabled>匯出 CSV</button>
+          </div>
+          <label class="stock-auto-refresh" for="stockAutoRefresh">
+            <input type="checkbox" id="stockAutoRefresh">
+            <span>每 60 秒重新查詢</span>
+          </label>
+        </form>
+
+        <p class="stock-status" id="stockStatus" role="status" aria-live="polite">
+          選擇股票後查詢歷史行情。第一次進入此頁面會自動載入預設代號。
+        </p>
+
+        <div class="stock-kpi-grid" aria-label="行情摘要">
+          <article class="stock-kpi">
+            <span>最新收盤價</span>
+            <strong id="stockLatestClose">—</strong>
+            <small id="stockLatestDate">等待查詢</small>
+          </article>
+          <article class="stock-kpi">
+            <span>當日漲跌幅</span>
+            <strong id="stockDailyChange">—</strong>
+            <small>相較前一交易日</small>
+          </article>
+          <article class="stock-kpi">
+            <span>區間高／低</span>
+            <strong id="stockRange">—</strong>
+            <small>目前選取的觀察區間</small>
+          </article>
+          <article class="stock-kpi">
+            <span>MA5 / MA20</span>
+            <strong id="stockMovingAverages">—</strong>
+            <small>5 與 20 日收盤均線</small>
+          </article>
+          <article class="stock-kpi">
+            <span>RSI(14)</span>
+            <strong id="stockRsi">—</strong>
+            <small>常見 70／30 區間僅供觀察</small>
+          </article>
+          <article class="stock-kpi">
+            <span>成交量 / 20 日均量</span>
+            <strong id="stockVolume">—</strong>
+            <small>單位：張</small>
+          </article>
+        </div>
+      </section>
+
+      <section class="card stock-chart-card" aria-labelledby="stockPriceChartTitle">
+        <h3 id="stockPriceChartTitle">K 線與移動平均線</h3>
+        <p class="stock-chart-caption">紅色代表上漲、綠色代表下跌；均線是歷史資料的摘要，並非未來走勢預測。</p>
+        <div id="stockCandlestickChart" class="stock-chart stock-price-chart" aria-label="K 線、MA5 與 MA20 圖表"></div>
+      </section>
+
+      <section class="card stock-chart-card" aria-labelledby="stockVolumeChartTitle">
+        <h3 id="stockVolumeChartTitle">成交量</h3>
+        <p class="stock-chart-caption">FinMind 成交量以股回傳，圖表換算為張。</p>
+        <div id="stockVolumeChart" class="stock-chart stock-volume-chart" aria-label="每日成交量圖表"></div>
+      </section>
+
+      <section class="card stock-chart-card" aria-labelledby="stockRsiChartTitle">
+        <h3 id="stockRsiChartTitle">RSI(14) 相對強弱指標</h3>
+        <p class="stock-chart-caption">70／30 是常見觀察區，不代表價格必然反轉或應該買進、賣出。</p>
+        <div id="stockRsiChart" class="stock-chart stock-rsi-chart" aria-label="RSI 14 指標圖表"></div>
+      </section>
+
+      <section class="card stock-table-card" aria-labelledby="stockTableTitle">
+        <div class="stock-table-heading">
+          <div>
+            <h3 id="stockTableTitle">最近 10 個交易日</h3>
+            <p class="stock-chart-caption">顯示開、高、低、收、技術指標與成交量。</p>
+          </div>
+        </div>
+        <div class="stock-table-scroll">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th scope="col">日期</th>
+                <th scope="col">開盤</th>
+                <th scope="col">最高</th>
+                <th scope="col">最低</th>
+                <th scope="col">收盤</th>
+                <th scope="col">漲跌幅</th>
+                <th scope="col">MA5</th>
+                <th scope="col">MA20</th>
+                <th scope="col">RSI(14)</th>
+                <th scope="col">成交量（張）</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody">
+              <tr><td class="stock-empty-cell" colspan="10">尚無行情資料。</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
     </div>
@@ -2679,7 +2819,7 @@
   };
 
   function initializePageNavigation() {
-    const pages = new Set(['home', 'budget', 'ledger', 'coach', 'game']);
+    const pages = new Set(['home', 'budget', 'ledger', 'stocks', 'coach', 'game']);
     const route = window.location.hash.slice(1) || 'home';
     const currentPage = pages.has(route) ? route : 'home';
 
@@ -2700,6 +2840,8 @@
   loadState();
   initializeCloudSync();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts" defer></script>
+<script src="/static/stock-analysis.js" defer></script>
 <script src="/static/finance-coach.js" defer></script>
 </body>
 </html>
