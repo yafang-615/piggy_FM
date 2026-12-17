@@ -1615,7 +1615,12 @@
               <option value="006208">006208 富邦台50</option>
               <option value="00878">00878 國泰永續高股息</option>
               <option value="00919">00919 群益台灣精選高息</option>
+              <option value="CUSTOM">自選代號…</option>
             </select>
+            <div class="stock-field" id="etfCompareCustomTicker1Field" hidden>
+              <label for="etfCompareCustomTicker1">自選 ETF 代號</label>
+              <input id="etfCompareCustomTicker1" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4–6 位數字">
+            </div>
           </div>
           <div class="stock-field">
             <label for="etfCompareTicker2">ETF B</label>
@@ -1625,7 +1630,12 @@
               <option value="006208">006208 富邦台50</option>
               <option value="00878" selected>00878 國泰永續高股息</option>
               <option value="00919">00919 群益台灣精選高息</option>
+              <option value="CUSTOM">自選代號…</option>
             </select>
+            <div class="stock-field" id="etfCompareCustomTicker2Field" hidden>
+              <label for="etfCompareCustomTicker2">自選 ETF 代號</label>
+              <input id="etfCompareCustomTicker2" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4–6 位數字">
+            </div>
           </div>
           <div class="stock-field">
             <label for="etfCompareTicker3">ETF C（選填）</label>
@@ -1636,7 +1646,12 @@
               <option value="006208">006208 富邦台50</option>
               <option value="00878">00878 國泰永續高股息</option>
               <option value="00919">00919 群益台灣精選高息</option>
+              <option value="CUSTOM">自選代號…</option>
             </select>
+            <div class="stock-field" id="etfCompareCustomTicker3Field" hidden>
+              <label for="etfCompareCustomTicker3">自選 ETF 代號</label>
+              <input id="etfCompareCustomTicker3" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4–6 位數字">
+            </div>
           </div>
           <div class="stock-field">
             <label for="etfCompareDaysSelect">比較區間</label>
@@ -1654,6 +1669,7 @@
         <p class="stock-status" id="etfCompareStatus" role="status" aria-live="polite">
           選擇 2–3 檔 ETF 與比較區間後開始比較。
         </p>
+        <p class="stock-chart-caption">清單中沒有要比較的 ETF 時，選擇「自選代號」輸入其他 4–6 位數字的台灣 ETF 代號。</p>
         <div id="etfCompareChart" class="stock-chart stock-price-chart" aria-label="ETF 價格標準化比較圖"></div>
         <div class="stock-table-scroll">
           <table class="stock-table">

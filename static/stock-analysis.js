@@ -415,6 +415,16 @@ function initializeAnalysis(config) {
       getElement('CompareTicker2'),
       getElement('CompareTicker3')
     ];
+    const compareCustomFields = [
+      getElement('CompareCustomTicker1Field'),
+      getElement('CompareCustomTicker2Field'),
+      getElement('CompareCustomTicker3Field')
+    ];
+    const compareCustomInputs = [
+      getElement('CompareCustomTicker1'),
+      getElement('CompareCustomTicker2'),
+      getElement('CompareCustomTicker3')
+    ];
     const compareDaysSelect = getElement('CompareDaysSelect');
     const compareButton = getElement('CompareButton');
     const compareStatus = getElement('CompareStatus');
@@ -423,6 +433,8 @@ function initializeAnalysis(config) {
     if (
       !compareForm ||
       compareTickerSelects.some(select => !select) ||
+      compareCustomFields.some(field => !field) ||
+      compareCustomInputs.some(input => !input) ||
       !compareDaysSelect ||
       !compareButton ||
       !compareStatus ||
@@ -450,6 +462,13 @@ function initializeAnalysis(config) {
       compareStatus.dataset.state = state;
     }
 
+    function updateCompareCustomVisibility() {
+      compareTickerSelects.forEach((select, index) => {
+        compareCustomFields[index].hidden = select.value !== 'CUSTOM';
+        compareCustomInputs[index].setCustomValidity('');
+      });
+    }
+
     function calculateComparison(ticker, prices, dates) {
       const firstPrice = prices[0];
       const indexedPrices = prices.map(price => (price / firstPrice) * 100);
@@ -470,7 +489,7 @@ function initializeAnalysis(config) {
 
       return {
         ticker,
-        name: marketNames[ticker] || `ETF ${ticker}`,
+        name: marketNames[ticker] || '自選 ETF',
         totalReturn: ((prices[prices.length - 1] / firstPrice) - 1) * 100,
         annualizedVolatility: Math.sqrt(variance * 252) * 100,
         maxDrawdown: maxDrawdown * 100,
@@ -484,7 +503,26 @@ function initializeAnalysis(config) {
     compareForm.addEventListener('submit', async event => {
       event.preventDefault();
       clearComparison();
-      const tickers = compareTickerSelects.map(select => select.value).filter(Boolean);
+      const tickers = [];
+      for (let index = 0; index < compareTickerSelects.length; index += 1) {
+        const select = compareTickerSelects[index];
+        if (!select.value) continue;
+        if (select.value === 'CUSTOM') {
+          const input = compareCustomInputs[index];
+          const ticker = input.value.trim();
+          if (!/^\d{4,6}$/.test(ticker)) {
+            const message = '自選 ETF 代號須為 4–6 位數字。';
+            input.setCustomValidity(message);
+            input.reportValidity();
+            setCompareStatus(message, 'error');
+            return;
+          }
+          input.setCustomValidity('');
+          tickers.push(ticker);
+        } else {
+          tickers.push(select.value);
+        }
+      }
       if (tickers.length < 2 || new Set(tickers).size !== tickers.length) {
         setCompareStatus('請選擇至少兩檔不同的 ETF；代號不可重複。', 'error');
         return;
@@ -596,6 +634,16 @@ function initializeAnalysis(config) {
         compareButton.disabled = false;
       }
     });
+    compareTickerSelects.forEach((select, index) => {
+      select.addEventListener('change', () => {
+        updateCompareCustomVisibility();
+        if (select.value === 'CUSTOM') compareCustomInputs[index].focus();
+      });
+      compareCustomInputs[index].addEventListener('input', () => {
+        compareCustomInputs[index].setCustomValidity('');
+      });
+    });
+    updateCompareCustomVisibility();
   }
 
   function updateAutoRefresh() {
