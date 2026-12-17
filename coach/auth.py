@@ -1,6 +1,7 @@
 import base64
 import binascii
 import json
+import re
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -11,8 +12,16 @@ class SupabaseAuthUnavailable(Exception):
 
 
 class SupabaseAuthConfigurationError(SupabaseAuthUnavailable):
-    def __init__(self, reason: str):
+    def __init__(
+        self,
+        reason: str,
+        *,
+        token_project_ref: str | None = None,
+        expected_project_ref: str | None = None,
+    ):
         self.reason = reason
+        self.token_project_ref = token_project_ref
+        self.expected_project_ref = expected_project_ref
         super().__init__(reason)
 
 
@@ -49,6 +58,11 @@ def _token_claims(access_token: str) -> dict[str, object]:
     return claims if isinstance(claims, dict) else {}
 
 
+def _project_ref(url: str) -> str | None:
+    match = re.fullmatch(r"https://([a-z0-9-]+)\.supabase\.co", url.rstrip("/"))
+    return match.group(1) if match else None
+
+
 def _raise_for_configuration_mismatch(
     body: dict[str, object],
     supabase_url: str,
@@ -63,7 +77,15 @@ def _raise_for_configuration_mismatch(
     issuer = claims.get("iss")
     expected_issuer = f"{supabase_url.rstrip('/')}/auth/v1"
     if isinstance(issuer, str) and issuer.rstrip("/") != expected_issuer:
-        raise SupabaseAuthConfigurationError("project_mismatch") from None
+        token_match = re.fullmatch(
+            r"https://([a-z0-9-]+)\.supabase\.co/auth/v1/?",
+            issuer,
+        )
+        raise SupabaseAuthConfigurationError(
+            "project_mismatch",
+            token_project_ref=token_match.group(1) if token_match else None,
+            expected_project_ref=_project_ref(supabase_url),
+        ) from None
 
     if "expired" in details or "session_expired" in details:
         return

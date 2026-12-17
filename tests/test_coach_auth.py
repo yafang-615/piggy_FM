@@ -79,6 +79,8 @@ class SupabaseAuthTests(unittest.TestCase):
                 ),
             )
         self.assertEqual(context.exception.reason, "project_mismatch")
+        self.assertEqual(context.exception.token_project_ref, "another-project")
+        self.assertEqual(context.exception.expected_project_ref, "example")
 
     @patch("coach.auth.urlopen")
     def test_unexpired_token_rejection_is_not_reported_as_expired(self, urlopen):

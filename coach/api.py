@@ -115,6 +115,17 @@ def chat():
             "Supabase authentication configuration failure: %s",
             error.reason,
         )
+        if (
+            error.reason == "project_mismatch"
+            and error.token_project_ref
+            and error.expected_project_ref
+        ):
+            return _error(
+                "登入憑證來自 Supabase 專案 "
+                f"「{error.token_project_ref}」，但 AI 後端設定為 "
+                f"「{error.expected_project_ref}」。請確認目前登入的網站使用正確的 Supabase 專案。",
+                503,
+            )
         diagnostics = {
             "publishable_key_rejected": (
                 "Supabase 拒絕伺服器的 Publishable key，請確認 Vercel 環境變數使用此專案目前有效的 key。"

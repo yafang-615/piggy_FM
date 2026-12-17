@@ -290,6 +290,37 @@ class FinanceCoachTests(unittest.TestCase):
             response.get_json()["error"],
         )
 
+    def test_chat_identifies_projects_when_supabase_token_project_mismatches(self):
+        def reject_token_from_other_project(token):
+            raise SupabaseAuthConfigurationError(
+                "project_mismatch",
+                token_project_ref="old-project",
+                expected_project_ref="current-project",
+            )
+
+        client = create_app(
+            {
+                "TESTING": True,
+                "GEMINI_API_KEY": "configured",
+                "SUPABASE_URL": "https://current-project.supabase.co",
+                "SUPABASE_PUBLISHABLE_KEY": "public",
+            },
+            FakeCoach(),
+            token_verifier=reject_token_from_other_project,
+            quota_consumer=lambda token: True,
+        ).test_client()
+
+        response = client.post(
+            "/api/coach/chat",
+            json={"message": "請協助我規劃預算"},
+            headers={"Authorization": "Bearer valid"},
+        )
+
+        self.assertEqual(response.status_code, 503)
+        error = response.get_json()["error"]
+        self.assertIn("old-project", error)
+        self.assertIn("current-project", error)
+
     def test_chat_enforces_supabase_account_quota(self):
         fake_coach = FakeCoach()
         client = create_app(
