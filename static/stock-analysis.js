@@ -408,6 +408,196 @@ function initializeAnalysis(config) {
     if (isCustom) customTickerInput.focus();
   }
 
+  function initializeEtfComparison() {
+    const compareForm = getElement('CompareForm');
+    const compareTickerSelects = [
+      getElement('CompareTicker1'),
+      getElement('CompareTicker2'),
+      getElement('CompareTicker3')
+    ];
+    const compareDaysSelect = getElement('CompareDaysSelect');
+    const compareButton = getElement('CompareButton');
+    const compareStatus = getElement('CompareStatus');
+    const compareChartElement = getElement('CompareChart');
+    const compareSummaryBody = getElement('CompareSummaryBody');
+    if (
+      !compareForm ||
+      compareTickerSelects.some(select => !select) ||
+      !compareDaysSelect ||
+      !compareButton ||
+      !compareStatus ||
+      !compareChartElement ||
+      !compareSummaryBody
+    ) return;
+
+    let compareChart = null;
+    function clearComparison() {
+      if (compareChart) compareChart.destroy();
+      compareChart = null;
+      compareChartElement.replaceChildren();
+      compareSummaryBody.replaceChildren();
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.className = 'stock-empty-cell';
+      cell.colSpan = 4;
+      cell.textContent = '比較結果會顯示在這裡。';
+      row.appendChild(cell);
+      compareSummaryBody.appendChild(row);
+    }
+
+    function setCompareStatus(message, state) {
+      compareStatus.textContent = message;
+      compareStatus.dataset.state = state;
+    }
+
+    function calculateComparison(ticker, prices, dates) {
+      const firstPrice = prices[0];
+      const indexedPrices = prices.map(price => (price / firstPrice) * 100);
+      const dailyReturns = prices.slice(1).map((price, index) =>
+        (price / prices[index]) - 1
+      );
+      const averageDailyReturn = dailyReturns.reduce((sum, value) => sum + value, 0) /
+        dailyReturns.length;
+      const variance = dailyReturns.reduce((sum, value) =>
+        sum + ((value - averageDailyReturn) ** 2), 0
+      ) / dailyReturns.length;
+      let peak = indexedPrices[0];
+      let maxDrawdown = 0;
+      indexedPrices.forEach(value => {
+        peak = Math.max(peak, value);
+        maxDrawdown = Math.min(maxDrawdown, (value / peak) - 1);
+      });
+
+      return {
+        ticker,
+        name: marketNames[ticker] || `ETF ${ticker}`,
+        totalReturn: ((prices[prices.length - 1] / firstPrice) - 1) * 100,
+        annualizedVolatility: Math.sqrt(variance * 252) * 100,
+        maxDrawdown: maxDrawdown * 100,
+        indexedPrices: dates.map((date, index) => ({
+          x: chartDate(date),
+          y: indexedPrices[index]
+        }))
+      };
+    }
+
+    compareForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      clearComparison();
+      const tickers = compareTickerSelects.map(select => select.value).filter(Boolean);
+      if (tickers.length < 2 || new Set(tickers).size !== tickers.length) {
+        setCompareStatus('請選擇至少兩檔不同的 ETF；代號不可重複。', 'error');
+        return;
+      }
+
+      compareButton.disabled = true;
+      setCompareStatus('正在取得所選 ETF 的歷史行情…', 'loading');
+      try {
+        const targetDays = Number(compareDaysSelect.value);
+        const fetched = await Promise.all(tickers.map(async ticker => ({
+          ticker,
+          rows: await fetchMarketData(ticker, targetDays)
+        })));
+        const pricesByTicker = fetched.map(({ rows }) =>
+          new Map(rows.map(row => [row.date, row.close]))
+        );
+        const commonDates = fetched[0].rows
+          .map(row => row.date)
+          .filter(date => pricesByTicker.every(prices => prices.has(date)));
+
+        if (commonDates.length < 15) {
+          throw new Error('所選 ETF 的共同交易日不足 15 日，無法可靠比較。');
+        }
+
+        const comparisons = fetched.map(({ ticker }, index) =>
+          calculateComparison(
+            ticker,
+            commonDates.map(date => pricesByTicker[index].get(date)),
+            commonDates
+          )
+        );
+        let chartError = '';
+        try {
+          if (!window.ApexCharts) {
+            throw new Error('圖表元件載入失敗。');
+          }
+          compareChart = new ApexCharts(compareChartElement, {
+            chart: {
+              type: 'line',
+              height: 340,
+              background: 'transparent',
+              foreColor: '#8C6239',
+              fontFamily: "'Noto Sans TC', 'Microsoft JhengHei', sans-serif",
+              toolbar: { show: true, tools: { download: false } },
+              animations: { enabled: false }
+            },
+            series: comparisons.map(item => ({
+              name: `${item.ticker} ${item.name}`,
+              data: item.indexedPrices
+            })),
+            colors: ['#D96B52', '#6B9E78', '#8C6239'],
+            stroke: { width: 2, curve: 'straight' },
+            grid: { borderColor: '#E6D5C3', strokeDashArray: 4 },
+            xaxis: {
+              type: 'datetime',
+              labels: { datetimeUTC: false, style: { colors: '#8C6239' } },
+              axisBorder: { color: '#E6D5C3' },
+              axisTicks: { color: '#E6D5C3' }
+            },
+            yaxis: {
+              title: { text: '標準化價格（起點 = 100）' },
+              labels: { formatter: value => formatNumber(value, 1) }
+            },
+            tooltip: {
+              theme: 'light',
+              x: { format: 'yyyy-MM-dd' },
+              y: { formatter: value => formatNumber(value) }
+            },
+            legend: { show: true, position: 'top' }
+          });
+          await compareChart.render();
+        } catch (error) {
+          if (compareChart) compareChart.destroy();
+          compareChart = null;
+          chartError = error instanceof Error ? error.message : '圖表元件載入失敗。';
+        }
+
+        compareSummaryBody.replaceChildren();
+        comparisons.forEach(item => {
+          const row = document.createElement('tr');
+          const returnClass = item.totalReturn > 0
+            ? 'stock-up'
+            : item.totalReturn < 0
+              ? 'stock-down'
+              : '';
+          appendCell(row, `${item.ticker} ${item.name}`);
+          appendCell(
+            row,
+            `${item.totalReturn > 0 ? '+' : ''}${formatNumber(item.totalReturn)}%`,
+            returnClass
+          );
+          appendCell(row, `${formatNumber(item.annualizedVolatility)}%`);
+          appendCell(row, `${formatNumber(item.maxDrawdown)}%`);
+          compareSummaryBody.appendChild(row);
+        });
+
+        const message = `已比較 ${comparisons.length} 檔 ETF，共同區間：${commonDates[0]} 至 ${commonDates[commonDates.length - 1]}。價格報酬不含配息。`;
+        setCompareStatus(
+          chartError ? `${chartError} 比較數字仍可查看。${message}` : message,
+          chartError ? 'error' : 'success'
+        );
+      } catch (error) {
+        clearComparison();
+        setCompareStatus(
+          `${error instanceof Error ? error.message : '比較失敗。'} 請確認代號、網路連線或稍後重試。`,
+          'error'
+        );
+      } finally {
+        compareButton.disabled = false;
+      }
+    });
+  }
+
   function updateAutoRefresh() {
     if (autoRefreshTimer) {
       window.clearInterval(autoRefreshTimer);
@@ -443,6 +633,7 @@ function initializeAnalysis(config) {
   window.addEventListener('app:access-granted', loadForCurrentRoute);
   window.addEventListener('hashchange', loadForCurrentRoute);
 
+  if (config.prefix === 'etf') initializeEtfComparison();
   updateCustomTickerVisibility();
   loadForCurrentRoute();
 }

@@ -1599,6 +1599,78 @@
           </table>
         </div>
       </section>
+
+      <section class="card stock-analysis-card" aria-labelledby="etfCompareTitle">
+        <div class="card-title" id="etfCompareTitle">多檔 ETF 比較</div>
+        <p class="stock-analysis-note">
+          以共同交易日的收盤價起點設為 100，比較價格走勢；不含配息、費用與稅，因此不是總報酬。
+          年化波動度依歷史日價格變化估算，僅供教育參考。
+        </p>
+        <form class="stock-toolbar" id="etfCompareForm">
+          <div class="stock-field">
+            <label for="etfCompareTicker1">ETF A</label>
+            <select id="etfCompareTicker1">
+              <option value="0050" selected>0050 元大台灣50</option>
+              <option value="0056">0056 元大高股息</option>
+              <option value="006208">006208 富邦台50</option>
+              <option value="00878">00878 國泰永續高股息</option>
+              <option value="00919">00919 群益台灣精選高息</option>
+            </select>
+          </div>
+          <div class="stock-field">
+            <label for="etfCompareTicker2">ETF B</label>
+            <select id="etfCompareTicker2">
+              <option value="0050">0050 元大台灣50</option>
+              <option value="0056">0056 元大高股息</option>
+              <option value="006208">006208 富邦台50</option>
+              <option value="00878" selected>00878 國泰永續高股息</option>
+              <option value="00919">00919 群益台灣精選高息</option>
+            </select>
+          </div>
+          <div class="stock-field">
+            <label for="etfCompareTicker3">ETF C（選填）</label>
+            <select id="etfCompareTicker3">
+              <option value="" selected>不加入</option>
+              <option value="0050">0050 元大台灣50</option>
+              <option value="0056">0056 元大高股息</option>
+              <option value="006208">006208 富邦台50</option>
+              <option value="00878">00878 國泰永續高股息</option>
+              <option value="00919">00919 群益台灣精選高息</option>
+            </select>
+          </div>
+          <div class="stock-field">
+            <label for="etfCompareDaysSelect">比較區間</label>
+            <select id="etfCompareDaysSelect">
+              <option value="60">近 60 個交易日</option>
+              <option value="120" selected>近 120 個交易日</option>
+              <option value="250">近 250 個交易日</option>
+            </select>
+          </div>
+          <div class="stock-toolbar-actions">
+            <button class="btn-primary" type="submit" id="etfCompareButton">開始比較</button>
+          </div>
+        </form>
+
+        <p class="stock-status" id="etfCompareStatus" role="status" aria-live="polite">
+          選擇 2–3 檔 ETF 與比較區間後開始比較。
+        </p>
+        <div id="etfCompareChart" class="stock-chart stock-price-chart" aria-label="ETF 價格標準化比較圖"></div>
+        <div class="stock-table-scroll">
+          <table class="stock-table">
+            <thead>
+              <tr>
+                <th scope="col">ETF</th>
+                <th scope="col">區間價格漲跌</th>
+                <th scope="col">年化波動度（估算）</th>
+                <th scope="col">最大回檔</th>
+              </tr>
+            </thead>
+            <tbody id="etfCompareSummaryBody">
+              <tr><td class="stock-empty-cell" colspan="4">比較結果會顯示在這裡。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
 
     <div class="page-view" data-app-page="budget" hidden>
