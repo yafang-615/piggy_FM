@@ -24,7 +24,7 @@ def create_app(
     app.config.from_mapping(
         MAX_CONTENT_LENGTH=64 * 1024,
         GEMINI_API_KEY=os.environ.get("GEMINI_API_KEY", ""),
-        GEMINI_MODEL=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+        GEMINI_MODEL=os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         SUPABASE_URL=os.environ.get("SUPABASE_URL", ""),
         SUPABASE_PUBLISHABLE_KEY=os.environ.get("SUPABASE_PUBLISHABLE_KEY", ""),
     )

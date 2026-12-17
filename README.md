@@ -48,12 +48,15 @@ python -m pip install -r requirements.txt
 
 ```powershell
 $env:GEMINI_API_KEY = "你的 Gemini API key"
+$env:GEMINI_MODEL = "gemini-3.5-flash-lite"
 $env:SUPABASE_URL = "你的 Supabase project URL"
 $env:SUPABASE_PUBLISHABLE_KEY = "你的 Supabase publishable key"
 python app.py
 ```
 
 開啟 `http://127.0.0.1:5000`。未設定 AI 服務時，原本的記帳功能仍可使用；AI 教練需要 Supabase 登入和伺服器端 Gemini 設定。不要把 Gemini API key 或 Supabase `service_role` key 放入 HTML、瀏覽器或版本控制。
+
+Vercel 若已設定 `GEMINI_MODEL`，請設為 `gemini-3.5-flash-lite`；若未設定，Flask 會使用此預設模型。
 
 ## 部署與設定雲端同步
 

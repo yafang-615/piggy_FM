@@ -111,6 +111,10 @@ class FinanceCoachTests(unittest.TestCase):
 
         model_request = request.call_args.args[0]
         self.assertEqual(answer, "已接收問題")
+        self.assertIn(
+            "/models/gemini-3.5-flash-lite:generateContent",
+            model_request.full_url,
+        )
         self.assertNotIn("server-secret", model_request.full_url)
         self.assertEqual(model_request.get_header("X-goog-api-key"), "server-secret")
 

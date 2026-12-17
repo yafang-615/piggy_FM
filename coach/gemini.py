@@ -17,7 +17,7 @@ class GeminiClient:
     def __init__(
         self,
         api_key: str | None,
-        model: str = "gemini-2.5-flash",
+        model: str = "gemini-3.5-flash-lite",
         timeout: float = 20,
     ) -> None:
         self._api_key = api_key
