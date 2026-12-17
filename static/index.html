@@ -860,7 +860,15 @@
 
   body.login-gate-active .container > header,
   body.login-gate-active .container > .site-nav,
+  body.login-gate-active [data-app-page]:not([data-app-page="settings"]) {
+    display: none;
+  }
+
   body.login-gate-active #appMain {
+    width: 100%;
+  }
+
+  body.login-gate-active [data-app-page="settings"] > .page-heading {
     display: none;
   }
 
@@ -945,42 +953,8 @@
     <a href="#stocks" data-page-link="stocks">股票分析</a>
     <a href="#coach" data-page-link="coach">AI 教練</a>
     <a href="#game" data-page-link="game">小遊戲</a>
+    <a href="#settings" data-page-link="settings">設定</a>
   </nav>
-
-  <section class="card cloud-sync-card" aria-labelledby="cloudSyncTitle">
-    <div class="login-gate-brand" aria-hidden="true">🐷</div>
-    <div class="card-title" id="cloudSyncTitle">歡迎使用小豬理財小管家</div>
-    <p class="login-gate-intro" id="loginGateIntro">
-      登入或建立帳號即可同步收支、預算與儲蓄目標；也可以先不登入，直接體驗網站功能。
-    </p>
-    <p>登入後，個人收支、預算與儲蓄目標會同步到你的 Supabase 帳號。首次登入會保留並匯入此瀏覽器裡的既有資料。</p>
-    <form class="cloud-auth-form" id="cloudAuthForm" onsubmit="signInToCloud(event)">
-      <div>
-        <label for="cloudEmail">電子郵件</label>
-        <input id="cloudEmail" type="email" autocomplete="username" required>
-      </div>
-      <div>
-        <label for="cloudPassword">密碼（至少 8 個字元）</label>
-        <input id="cloudPassword" type="password" autocomplete="current-password" minlength="8" required>
-      </div>
-      <div class="cloud-auth-actions" id="cloudAuthActions">
-        <button class="btn-primary" type="submit">登入</button>
-        <button class="btn-outline" type="button" onclick="signUpForCloud()">建立帳號</button>
-      </div>
-    </form>
-    <div class="cloud-account-actions" id="cloudAccountActions" hidden>
-      <span id="cloudAccountEmail"></span>
-      <button class="btn-outline" type="button" onclick="syncCloudNow()">立即同步</button>
-      <button class="btn-outline" type="button" onclick="signOutFromCloud()">登出</button>
-    </div>
-    <button class="btn-outline login-gate-continue" id="continueWithoutLogin" type="button" onclick="continueWithoutLogin()">
-      先不登入，繼續使用
-    </button>
-    <p class="login-gate-privacy" id="loginGatePrivacy">
-      訪客模式的資料只保存在此瀏覽器；重新整理後會再次詢問登入。雲端同步與 AI 教練仍需登入。
-    </p>
-    <p class="cloud-sync-status" id="cloudSyncStatus" role="status" aria-live="polite">正在連線到雲端同步服務…</p>
-  </section>
 
   <main id="appMain">
     <div class="page-view" data-app-page="home">
@@ -1490,6 +1464,47 @@
       </section>
     </div>
 
+    <div class="page-view" data-app-page="settings" hidden>
+      <div class="page-heading">
+        <h2>設定</h2>
+        <p>管理登入帳號與雲端資料同步；也可以繼續以訪客模式使用。</p>
+      </div>
+      <section class="card cloud-sync-card" aria-labelledby="cloudSyncTitle">
+        <div class="login-gate-brand" id="loginGateBrand" aria-hidden="true">🐷</div>
+        <div class="card-title" id="cloudSyncTitle">歡迎使用小豬理財小管家</div>
+        <p class="login-gate-intro" id="loginGateIntro">
+          登入或建立帳號即可同步收支、預算與儲蓄目標；也可以先不登入，直接體驗網站功能。
+        </p>
+        <p>登入後，個人收支、預算與儲蓄目標會同步到你的 Supabase 帳號。首次登入會保留並匯入此瀏覽器裡的既有資料。</p>
+        <form class="cloud-auth-form" id="cloudAuthForm" onsubmit="signInToCloud(event)">
+          <div>
+            <label for="cloudEmail">電子郵件</label>
+            <input id="cloudEmail" type="email" autocomplete="username" required>
+          </div>
+          <div>
+            <label for="cloudPassword">密碼（至少 8 個字元）</label>
+            <input id="cloudPassword" type="password" autocomplete="current-password" minlength="8" required>
+          </div>
+          <div class="cloud-auth-actions" id="cloudAuthActions">
+            <button class="btn-primary" type="submit">登入</button>
+            <button class="btn-outline" type="button" onclick="signUpForCloud()">建立帳號</button>
+          </div>
+        </form>
+        <div class="cloud-account-actions" id="cloudAccountActions" hidden>
+          <span id="cloudAccountEmail"></span>
+          <button class="btn-outline" type="button" onclick="syncCloudNow()">立即同步</button>
+          <button class="btn-outline" type="button" onclick="signOutFromCloud()">登出</button>
+        </div>
+        <button class="btn-outline login-gate-continue" id="continueWithoutLogin" type="button" onclick="continueWithoutLogin()">
+          先不登入，繼續使用
+        </button>
+        <p class="login-gate-privacy" id="loginGatePrivacy">
+          訪客模式的資料只保存在此瀏覽器；重新整理後會再次詢問登入。雲端同步與 AI 教練仍需登入。
+        </p>
+        <p class="cloud-sync-status" id="cloudSyncStatus" role="status" aria-live="polite">正在連線到雲端同步服務…</p>
+      </section>
+    </div>
+
     <div class="page-view" data-app-page="ledger" hidden>
       <div class="page-heading">
         <h2>個人收支明細</h2>
@@ -1779,9 +1794,11 @@
     document.getElementById('cloudSyncTitle').textContent = active
       ? '歡迎使用小豬理財小管家'
       : '帳號登入與雲端資料同步';
+    document.getElementById('loginGateBrand').hidden = !active;
     document.getElementById('loginGateIntro').hidden = !active;
     document.getElementById('loginGatePrivacy').hidden = !active;
     document.getElementById('continueWithoutLogin').hidden = !active;
+    initializePageNavigation();
     if (!active) window.dispatchEvent(new Event('app:access-granted'));
   }
 
@@ -2917,9 +2934,13 @@
   };
 
   function initializePageNavigation() {
-    const pages = new Set(['home', 'budget', 'ledger', 'stocks', 'coach', 'game']);
+    const pages = new Set(['home', 'budget', 'ledger', 'stocks', 'coach', 'game', 'settings']);
     const route = window.location.hash.slice(1) || 'home';
-    const currentPage = pages.has(route) ? route : 'home';
+    const currentPage = document.body.classList.contains('login-gate-active')
+      ? 'settings'
+      : pages.has(route)
+        ? route
+        : 'home';
 
     document.querySelectorAll('[data-app-page]').forEach(page => {
       page.hidden = page.dataset.appPage !== currentPage;

@@ -46,10 +46,11 @@ class FinanceCoachTests(unittest.TestCase):
 
         with client.get("/") as response:
             self.assertEqual(response.status_code, 200)
-            for page in (b"home", b"budget", b"ledger", b"stocks", b"coach", b"game"):
+            for page in (b"home", b"budget", b"ledger", b"stocks", b"coach", b"game", b"settings"):
                 self.assertIn(b'data-app-page="' + page + b'"', response.data)
             self.assertIn(b'href="#budget"', response.data)
             self.assertIn(b'href="#stocks"', response.data)
+            self.assertIn(b'href="#settings"', response.data)
             self.assertIn(b'<body class="login-gate-active">', response.data)
             self.assertIn(b'id="continueWithoutLogin"', response.data)
 
