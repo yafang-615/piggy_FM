@@ -13,13 +13,14 @@
 - 使用零基預算模擬分配家庭收入與債務還款
 - 使用 AI 理財教練練習家庭現金流、債務償還、儲蓄與一般理財知識
 - 使用股票分析頁查看台股歷史 K 線、MA5／MA20、RSI(14) 與成交量
+- 使用 ETF 分析頁查看台灣 ETF 歷史 K 線、MA5／MA20、RSI(14) 與成交量
 - 選用休閒小遊戲：用空白鍵或 ↑ 操作小豬跳躍跑酷、收集金幣並兌換服裝
 - 啟動時可登入／建立帳號或先以訪客模式使用；登入後將資料同步到 Supabase，首次登入會匯入此瀏覽器的既有資料
 - 訪客模式的收支資料只保存在此瀏覽器；之後可從「設定」登入，雲端同步與 AI 教練需登入
 
 小遊戲的金幣與服裝收藏會隨帳號資料保存，和實際收入、支出完全分開。服裝價格為 10、20、30 枚遊戲幣；手機可使用畫面上的「跳！」按鈕。
 
-網站以首頁總覽及可直接連結的功能頁呈現：首頁 `/`、預算規劃 `/#budget`、記帳明細 `/#ledger`、股票分析 `/#stocks`、AI 教練 `/#coach`、小遊戲 `/#game`、設定 `/#settings`。
+網站以首頁總覽及可直接連結的功能頁呈現：首頁 `/`、預算規劃 `/#budget`、記帳明細 `/#ledger`、股票分析 `/#stocks`、ETF 分析 `/#etfs`、AI 教練 `/#coach`、小遊戲 `/#game`、設定 `/#settings`。
 
 ## Copilot 理財規劃 Skill
 
@@ -31,7 +32,7 @@
 .
 ├── app.py                  Flask 入口
 ├── coach/                  AI API、Agent、Skill registry 與 Gemini 整合
-├── static/                 主頁、AI 教練與股票分析頁面 JavaScript/CSS
+├── static/                 主頁、AI 教練、股票與 ETF 分析頁面 JavaScript/CSS
 ├── tests/                  Python 單元測試
 ├── docs/                   架構、作業說明與引用來源
 ├── supabase/schema.sql     Supabase 資料表與額度函式

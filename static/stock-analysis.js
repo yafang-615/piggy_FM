@@ -1,31 +1,57 @@
-(() => {
-  const form = document.getElementById('stockAnalysisForm');
-  const tickerSelect = document.getElementById('stockTickerSelect');
-  const customTickerField = document.getElementById('customTickerField');
-  const customTickerInput = document.getElementById('customStockTicker');
-  const daysSelect = document.getElementById('stockDaysSelect');
-  const refreshButton = document.getElementById('stockRefreshButton');
-  const exportButton = document.getElementById('stockExportButton');
-  const autoRefreshToggle = document.getElementById('stockAutoRefresh');
-  const statusElement = document.getElementById('stockStatus');
-  const tableBody = document.getElementById('stockTableBody');
+const analysisConfigs = [
+  {
+    prefix: 'stock',
+    route: '#stocks',
+    kind: '股票',
+    fallbackName: '台股',
+    names: {
+      '2330': '台積電',
+      '2454': '聯發科',
+      '2317': '鴻海',
+      '0050': '元大台灣50',
+      '2881': '富邦金'
+    }
+  },
+  {
+    prefix: 'etf',
+    route: '#etfs',
+    kind: 'ETF',
+    fallbackName: 'ETF',
+    names: {
+      '0050': '元大台灣50',
+      '0056': '元大高股息',
+      '006208': '富邦台50',
+      '00878': '國泰永續高股息',
+      '00919': '群益台灣精選高息'
+    }
+  }
+];
+
+analysisConfigs.forEach(initializeAnalysis);
+
+function initializeAnalysis(config) {
+  const getElement = suffix => document.getElementById(`${config.prefix}${suffix}`);
+  const form = getElement('AnalysisForm');
+  const tickerSelect = getElement('TickerSelect');
+  const customTickerField = getElement('CustomTickerField');
+  const customTickerInput = getElement('CustomTicker');
+  const daysSelect = getElement('DaysSelect');
+  const refreshButton = getElement('RefreshButton');
+  const exportButton = getElement('ExportButton');
+  const autoRefreshToggle = getElement('AutoRefresh');
+  const statusElement = getElement('Status');
+  const tableBody = getElement('TableBody');
   const chartElements = [
-    document.getElementById('stockCandlestickChart'),
-    document.getElementById('stockVolumeChart'),
-    document.getElementById('stockRsiChart')
+    getElement('CandlestickChart'),
+    getElement('VolumeChart'),
+    getElement('RsiChart')
   ];
 
   if (!form || !tickerSelect || !statusElement || !tableBody) return;
 
-  const stockNames = {
-    '2330': '台積電',
-    '2454': '聯發科',
-    '2317': '鴻海',
-    '0050': '元大台灣50',
-    '2881': '富邦金'
-  };
+  const marketNames = config.names;
   const charts = [];
-  let stockData = [];
+  let marketData = [];
   let activeTicker = '';
   let requestInProgress = false;
   let hasLoaded = false;
@@ -55,7 +81,7 @@
     return `${year}-${month}-${day}`;
   }
 
-  async function fetchStockData(ticker, targetDays) {
+  async function fetchMarketData(ticker, targetDays) {
     const calendarDays = Math.ceil(targetDays * 1.6) + 45;
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - calendarDays);
@@ -145,18 +171,18 @@
     const averageVolume = data.slice(-20).reduce((sum, row) => sum + row.volume, 0) /
       Math.min(20, data.length);
 
-    document.getElementById('stockLatestClose').textContent = `NT$ ${formatNumber(latest.close)}`;
-    document.getElementById('stockLatestDate').textContent = latest.date;
-    const dailyChange = document.getElementById('stockDailyChange');
+    getElement('LatestClose').textContent = `NT$ ${formatNumber(latest.close)}`;
+    getElement('LatestDate').textContent = latest.date;
+    const dailyChange = getElement('DailyChange');
     dailyChange.textContent = `${latest.changePct > 0 ? '+' : ''}${formatNumber(latest.changePct)}%`;
     dailyChange.dataset.change = latest.changePct > 0 ? 'up' : latest.changePct < 0 ? 'down' : '';
-    document.getElementById('stockRange').textContent =
+    getElement('Range').textContent =
       `${formatNumber(high)} / ${formatNumber(low)}`;
-    document.getElementById('stockMovingAverages').textContent =
+    getElement('MovingAverages').textContent =
       `${latest.ma5 === null ? '—' : formatNumber(latest.ma5)} / ${latest.ma20 === null ? '—' : formatNumber(latest.ma20)}`;
-    document.getElementById('stockRsi').textContent =
+    getElement('Rsi').textContent =
       latest.rsi === null ? '—' : formatNumber(latest.rsi, 1);
-    document.getElementById('stockVolume').textContent =
+    getElement('Volume').textContent =
       `${latest.volume.toLocaleString('zh-TW')} / ${Math.round(averageVolume).toLocaleString('zh-TW')}`;
   }
 
@@ -286,26 +312,26 @@
   }
 
   function clearMarketData() {
-    stockData = [];
+    marketData = [];
     activeTicker = '';
     exportButton.disabled = true;
     renderTable([]);
     charts.splice(0).forEach(chart => chart.destroy());
-    document.getElementById('stockLatestClose').textContent = '—';
-    document.getElementById('stockLatestDate').textContent = '等待查詢';
-    document.getElementById('stockDailyChange').textContent = '—';
-    document.getElementById('stockDailyChange').dataset.change = '';
-    document.getElementById('stockRange').textContent = '—';
-    document.getElementById('stockMovingAverages').textContent = '—';
-    document.getElementById('stockRsi').textContent = '—';
-    document.getElementById('stockVolume').textContent = '—';
+    getElement('LatestClose').textContent = '—';
+    getElement('LatestDate').textContent = '等待查詢';
+    getElement('DailyChange').textContent = '—';
+    getElement('DailyChange').dataset.change = '';
+    getElement('Range').textContent = '—';
+    getElement('MovingAverages').textContent = '—';
+    getElement('Rsi').textContent = '—';
+    getElement('Volume').textContent = '—';
   }
 
-  async function loadStockData(silent = false) {
+  async function loadMarketData(silent = false) {
     if (requestInProgress) return;
     const ticker = getTicker();
     if (!/^\d{4,6}$/.test(ticker)) {
-      customTickerInput.setCustomValidity('請輸入 4–6 位數字的台股代號。');
+      customTickerInput.setCustomValidity(`請輸入 4–6 位數字的${config.kind}代號。`);
       customTickerInput.reportValidity();
       return;
     }
@@ -315,8 +341,8 @@
     refreshButton.disabled = true;
     setStatus(`正在查詢 ${ticker} 的歷史行情…`, 'loading');
     try {
-      const data = await fetchStockData(ticker, Number(daysSelect.value));
-      stockData = data;
+      const data = await fetchMarketData(ticker, Number(daysSelect.value));
+      marketData = data;
       activeTicker = ticker;
       renderSummary(data);
       renderTable(data);
@@ -330,7 +356,7 @@
       }
 
       const latest = data[data.length - 1];
-      const name = stockNames[ticker] || `台股 ${ticker}`;
+      const name = marketNames[ticker] || `${config.fallbackName} ${ticker}`;
       const message = `${name}歷史資料已載入：${data[0].date} 至 ${latest.date}。資料來源：FinMind；非即時行情。`;
       setStatus(chartError ? `${chartError} ${message}` : message, chartError ? 'error' : 'success');
     } catch (error) {
@@ -348,11 +374,11 @@
   }
 
   function exportCsv() {
-    if (!stockData.length || !activeTicker) return;
+    if (!marketData.length || !activeTicker) return;
     const headers = [
       'Date,Open,High,Low,Close,ChangePct,MA5,MA20,RSI14,Volume_Lots'
     ];
-    const rows = stockData.map(row => [
+    const rows = marketData.map(row => [
       row.date,
       row.open,
       row.high,
@@ -370,7 +396,7 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${activeTicker}_stock_analysis.csv`;
+    link.download = `${activeTicker}_${config.prefix}_analysis.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -389,29 +415,29 @@
     }
     if (autoRefreshToggle.checked) {
       autoRefreshTimer = window.setInterval(() => {
-        if (!document.hidden && window.location.hash === '#stocks') loadStockData(true);
+        if (!document.hidden && window.location.hash === config.route) loadMarketData(true);
       }, 60000);
     }
   }
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    loadStockData();
+    loadMarketData();
   });
   tickerSelect.addEventListener('change', () => {
     updateCustomTickerVisibility();
-    if (tickerSelect.value !== 'CUSTOM') loadStockData();
+    if (tickerSelect.value !== 'CUSTOM') loadMarketData();
   });
-  daysSelect.addEventListener('change', () => loadStockData());
+  daysSelect.addEventListener('change', () => loadMarketData());
   exportButton.addEventListener('click', exportCsv);
   autoRefreshToggle.addEventListener('change', updateAutoRefresh);
   function loadForCurrentRoute() {
     if (
       !document.body.classList.contains('login-gate-active') &&
-      window.location.hash === '#stocks' &&
+      window.location.hash === config.route &&
       !hasLoaded
     ) {
-      loadStockData();
+      loadMarketData();
     }
   }
   window.addEventListener('app:access-granted', loadForCurrentRoute);
@@ -419,4 +445,4 @@
 
   updateCustomTickerVisibility();
   loadForCurrentRoute();
-})();
+}
