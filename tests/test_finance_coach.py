@@ -5,7 +5,7 @@ from unittest.mock import patch
 from app import create_app
 from coach.agents import route_agent
 from coach.auth import SupabaseAuthConfigurationError
-from coach.gemini import GeminiClient
+from coach.gemini import GeminiClient, GeminiRequestError
 from coach.guardrail import requires_professional_redirect
 from coach.orchestrator import FinanceCoach
 from coach.registry import SkillRegistry, skill_for_message
@@ -343,6 +343,43 @@ class FinanceCoachTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 429)
         self.assertEqual(fake_coach.calls, [])
+
+    def test_chat_reports_actionable_gemini_errors_without_provider_details(self):
+        expected_errors = (
+            (403, "確認 Vercel 的 GEMINI_API_KEY"),
+            (404, "確認 Vercel 的 GEMINI_MODEL"),
+            (429, "使用額度或速率限制"),
+        )
+        for status_code, expected_message in expected_errors:
+            with self.subTest(status_code=status_code):
+                class FailingCoach:
+                    def respond(self, message, history, finance_summary=None):
+                        raise GeminiRequestError(
+                            f"Gemini returned HTTP {status_code}",
+                            status_code=status_code,
+                        )
+
+                client = create_app(
+                    {
+                        "TESTING": True,
+                        "GEMINI_API_KEY": "configured",
+                        "SUPABASE_URL": "https://example.supabase.co",
+                        "SUPABASE_PUBLISHABLE_KEY": "public",
+                    },
+                    FailingCoach(),
+                    token_verifier=lambda token: "user-1",
+                    quota_consumer=lambda token: True,
+                ).test_client()
+
+                response = client.post(
+                    "/api/coach/chat",
+                    json={"message": "什麼是預算？"},
+                    headers={"Authorization": "Bearer valid"},
+                )
+
+                self.assertEqual(response.status_code, 502)
+                self.assertIn(expected_message, response.get_json()["error"])
+                self.assertNotIn("Gemini returned HTTP", response.get_json()["error"])
 
 
 if __name__ == "__main__":

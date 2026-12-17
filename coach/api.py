@@ -198,9 +198,28 @@ def chat():
         )
     except GeminiUnavailableError:
         return _error("理財教練尚未設定 Gemini API 金鑰，請先完成伺服器設定。", 503)
-    except GeminiRequestError:
-        current_app.logger.warning("Finance coach model request failed")
-        return _error("目前無法取得 AI 回覆，請稍後再試。", 502)
+    except GeminiRequestError as error:
+        current_app.logger.warning(
+            "Finance coach model request failed with HTTP status %s",
+            error.status_code,
+        )
+        if error.status_code in (400, 401, 403):
+            return _error(
+                "Gemini 拒絕 API 金鑰或請求設定。請確認 Vercel 的 GEMINI_API_KEY "
+                "是有效的 Google AI Studio key，並重新部署 Production。",
+                502,
+            )
+        if error.status_code == 404:
+            return _error(
+                "Gemini 找不到目前設定的模型；請確認 Vercel 的 GEMINI_MODEL 設定。",
+                502,
+            )
+        if error.status_code == 429:
+            return _error(
+                "Gemini 使用額度或速率限制已達上限，請稍後再試或檢查 Google AI Studio 額度。",
+                502,
+            )
+        return _error("Gemini 服務目前無法回覆，請稍後再試。", 502)
 
     response = jsonify({"answer": answer})
     response.headers["Cache-Control"] = "no-store"

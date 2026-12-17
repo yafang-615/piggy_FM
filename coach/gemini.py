@@ -8,7 +8,9 @@ class GeminiUnavailableError(Exception):
 
 
 class GeminiRequestError(Exception):
-    pass
+    def __init__(self, message: str, *, status_code: int | None = None):
+        self.status_code = status_code
+        super().__init__(message)
 
 
 class GeminiClient:
@@ -66,9 +68,13 @@ class GeminiClient:
                 result = json.loads(response.read().decode("utf-8"))
         except HTTPError as error:
             if error.code == 429:
-                raise GeminiRequestError("Gemini rate limit reached") from None
+                raise GeminiRequestError(
+                    "Gemini rate limit reached",
+                    status_code=error.code,
+                ) from None
             raise GeminiRequestError(
-                f"Gemini returned HTTP {error.code}"
+                f"Gemini returned HTTP {error.code}",
+                status_code=error.code,
             ) from None
         except (
             URLError,
